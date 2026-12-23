@@ -411,6 +411,9 @@ export function ReportsView({
         <GamificationPanel
           summary={gamificationSummary}
           onOpenScan={() => onGoToScan(0)}
+          activeClass={activeClass}
+          activeQuiz={activeQuiz}
+          quizResponses={quizResponses}
         />
       )}
 

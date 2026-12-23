@@ -1,6 +1,6 @@
 {
   "name": "Handsupclass",
   "description": "Classroom formative assessment with printable fiducial marker cards, real-time camera orientation scanning, AR overlays, and CSV quiz reports.",
-  "requestFramePermissions": ["camera"],
+  "requestFramePermissions": ["camera", "microphone"],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

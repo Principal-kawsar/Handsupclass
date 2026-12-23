@@ -348,6 +348,141 @@ export interface Translations {
   streakSuffix: (n: number) => string;
   greatJobBanner: (pct: number) => string;
 
+  // Classroom Joy Features (Team Battle, Wheel, Today's Stars, Drum-Roll)
+  teamBattleTitle: string;
+  teamBattleBtn: string;
+  teamBattleSub: string;
+  teamsCountOption: (n: number) => string;
+  teamPointsLabel: (pts: number) => string;
+  teamLeaderBadge: string;
+  teamEmptySub: string;
+  teamMembersCount: (n: number) => string;
+  spinWheelBtn: string;
+  spinWheelTitle: string;
+  spinNowBtn: string;
+  spinningText: string;
+  avoidRepeatsLabel: string;
+  resetWheelBtn: string;
+  wheelWinnerLabel: string;
+  spinAgainBtn: string;
+  wheelAllPicked: string;
+  wheelNoStudents: string;
+  wheelRemainingLabel: (left: number, total: number) => string;
+  todaysStarsBtn: string;
+  todaysStarsTitle: string;
+  todaysStarsSubtitle: string;
+  celebrateAgainBtn: string;
+  starTopStreak: string;
+  starMostActive: string;
+  starWinningTeam: string;
+  starClassAccuracy: string;
+  starNoDataYet: string;
+  drumRollLabel: string;
+
+  // Classroom Management Tools
+  toolsBtn: string;
+  toolsModalTitle: string;
+  toolsModalSubtitle: string;
+  toolNoiseTab: string;
+  toolLightTab: string;
+  toolBellTab: string;
+  toolGroupsTab: string;
+  toolJarTab: string;
+  toolTimerTab: string;
+  noiseStartMic: string;
+  noiseStopMic: string;
+  noiseSensitivity: string;
+  noiseAlertSound: string;
+  noiseStatusIdle: string;
+  noiseStatusQuiet: string;
+  noiseStatusModerate: string;
+  noiseStatusLoud: string;
+  noiseHintQuiet: string;
+  noiseHintModerate: string;
+  noiseHintLoud: string;
+  noiseErrDenied: string;
+  noiseErrUnsupported: string;
+  lightRedTitle: string;
+  lightRedDesc: string;
+  lightYellowTitle: string;
+  lightYellowDesc: string;
+  lightGreenTitle: string;
+  lightGreenDesc: string;
+  bellBtnDesk: string;
+  bellBtnChime: string;
+  bellBtnClap: string;
+  bellBtnWhistle: string;
+  bellMsgEyes: string;
+  bellMsgHands: string;
+  bellMsgQuiet: string;
+  bellMsgFreeze: string;
+  bellCustomPlaceholder: string;
+  bellTapHint: string;
+  groupsSizeLabel: string;
+  groupsShuffleBtn: string;
+  groupsCopyBtn: string;
+  groupsCopiedBtn: string;
+  groupsLabel: (n: number) => string;
+  groupsEmptySub: string;
+  jarTitle: string;
+  jarGoalLabel: string;
+  jarProgressLabel: (cur: number, goal: number) => string;
+  jarFullBanner: string;
+  jarReasonFocus: string;
+  jarReasonHelp: string;
+  jarReasonReady: string;
+  jarReasonTeam: string;
+  jarResetBtn: string;
+  timerActivityPlaceholder: string;
+  timerStartBtn: string;
+  timerPauseBtn: string;
+  timerDoneBanner: string;
+  timerPresetMin: (m: number) => string;
+  timerCustomAdd: string;
+
+  // Extra Classroom Joy Tools (Dice/Coin, Mystery Box, Cheer Burst, Brain Break, Bonus 2x, Mood Poll)
+  toolDiceTab: string;
+  toolGiftTab: string;
+  toolBreakTab: string;
+  toolMoodTab: string;
+  toolCheerTab: string;
+  diceModeLabel: string;
+  coinModeLabel: string;
+  diceOneLabel: string;
+  diceTwoLabel: string;
+  diceRollBtn: string;
+  diceTotalLabel: (n: number) => string;
+  coinFlipBtn: string;
+  coinHeads: string;
+  coinTails: string;
+  giftTitle: string;
+  giftSubtitle: string;
+  giftShuffleBtn: string;
+  giftBoxLabel: (n: number) => string;
+  giftTapPrompt: string;
+  breakTitle: string;
+  breakPickBtn: string;
+  breakStart30: string;
+  breakStart60: string;
+  breakDoneLabel: string;
+  moodTitle: string;
+  moodSubtitle: string;
+  moodOptionA: string;
+  moodOptionB: string;
+  moodOptionC: string;
+  moodOptionD: string;
+  moodResetBtn: string;
+  moodTapHint: string;
+  cheerTitle: string;
+  cheerSubtitle: string;
+  cheerStar: string;
+  cheerRocket: string;
+  cheerHeart: string;
+  cheerTrophy: string;
+  cheerSparkle: string;
+  bonusBtnLabel: string;
+  bonusBannerTitle: string;
+
   // Theme & Welcome Onboarding
   themeToDark: string;
   themeToLight: string;
@@ -703,6 +838,138 @@ const EN: Translations = {
   streakSuffix: (n) => `${n}× streak`,
   greatJobBanner: (pct) => `Awesome class score: ${pct}% correct!`,
 
+  teamBattleTitle: 'Team Battle Race',
+  teamBattleBtn: 'Teams',
+  teamBattleSub: 'Cards are split evenly into colorful teams for friendly live competition.',
+  teamsCountOption: (n) => `${n} Teams`,
+  teamPointsLabel: (pts) => `${pts} pts`,
+  teamLeaderBadge: 'Leading',
+  teamEmptySub: 'Scan cards to start the live team race!',
+  teamMembersCount: (n) => `${n} ${n === 1 ? 'member' : 'members'}`,
+  spinWheelBtn: 'Wheel',
+  spinWheelTitle: 'Spin the Student Wheel',
+  spinNowBtn: 'Spin Wheel',
+  spinningText: 'Spinning…',
+  avoidRepeatsLabel: 'Avoid repeats',
+  resetWheelBtn: 'Reset',
+  wheelWinnerLabel: 'Spotlight Winner!',
+  spinAgainBtn: 'Spin Again',
+  wheelAllPicked: 'Everyone has been picked! Reset to spin again.',
+  wheelNoStudents: 'Add students to this class roster first to spin the wheel.',
+  wheelRemainingLabel: (left, total) => `${left} of ${total} remaining`,
+  todaysStarsBtn: "Today's Stars",
+  todaysStarsTitle: "Today's Classroom Stars",
+  todaysStarsSubtitle: 'Celebrating effort, streaks, and teamwork!',
+  celebrateAgainBtn: 'Celebrate Again',
+  starTopStreak: 'Top Streak Star',
+  starMostActive: 'Most Active Champ',
+  starWinningTeam: 'Winning Team',
+  starClassAccuracy: 'Class Accuracy',
+  starNoDataYet: 'Scan a few answers to light up the celebration slide!',
+  drumRollLabel: 'Drum roll…',
+
+  toolsBtn: 'Tools',
+  toolsModalTitle: 'Classroom Tools',
+  toolsModalSubtitle: 'Fun, projector-ready helpers to keep the class joyful and focused.',
+  toolNoiseTab: 'Noise Meter',
+  toolLightTab: 'Traffic Light',
+  toolBellTab: 'Attention Bell',
+  toolGroupsTab: 'Group Maker',
+  toolJarTab: 'Star Jar',
+  toolTimerTab: 'Activity Timer',
+  noiseStartMic: 'Start Microphone',
+  noiseStopMic: 'Stop Mic',
+  noiseSensitivity: 'Sensitivity',
+  noiseAlertSound: 'Gentle alert chime',
+  noiseStatusIdle: 'Ready to listen',
+  noiseStatusQuiet: 'Super Quiet!',
+  noiseStatusModerate: 'Whisper Level',
+  noiseStatusLoud: 'Too Loud!',
+  noiseHintQuiet: 'Awesome focus — keep it calm and steady.',
+  noiseHintModerate: 'Nice gentle buzz — soft voices only.',
+  noiseHintLoud: 'Whoa! Let us bring our voices down together.',
+  noiseErrDenied: 'Microphone permission was denied. Allow mic access in your browser to use the live Noise Meter.',
+  noiseErrUnsupported: 'Live microphone analysis is not supported in this browser.',
+  lightRedTitle: 'Silent Work',
+  lightRedDesc: 'Eyes on your own work — zero talking.',
+  lightYellowTitle: 'Whisper Talk',
+  lightYellowDesc: 'Soft indoor voices with your partner.',
+  lightGreenTitle: 'Team Discussion',
+  lightGreenDesc: 'Share ideas warmly with your group!',
+  bellBtnDesk: 'Desk Bell',
+  bellBtnChime: 'Magic Chime',
+  bellBtnClap: 'Clap Signal',
+  bellBtnWhistle: 'Whistle',
+  bellMsgEyes: 'Eyes on the Board!',
+  bellMsgHands: 'Hands Up, Please!',
+  bellMsgQuiet: 'Quiet Voices!',
+  bellMsgFreeze: 'Freeze & Listen!',
+  bellCustomPlaceholder: 'Or type a custom projector banner message…',
+  bellTapHint: 'Tap any sound button to play it and flash the message big on screen.',
+  groupsSizeLabel: 'Group size',
+  groupsShuffleBtn: 'Shuffle Groups',
+  groupsCopyBtn: 'Copy List',
+  groupsCopiedBtn: 'Copied!',
+  groupsLabel: (n) => `Group ${n}`,
+  groupsEmptySub: 'Add students to this class roster first to build random groups.',
+  jarTitle: 'Class Star Jar',
+  jarGoalLabel: 'Goal',
+  jarProgressLabel: (cur, goal) => `${cur} / ${goal} stars`,
+  jarFullBanner: 'Jar Full! Awesome class reward time!',
+  jarReasonFocus: 'Great Focus',
+  jarReasonHelp: 'Helpful Hands',
+  jarReasonReady: 'Quick Ready',
+  jarReasonTeam: 'Team Spirit',
+  jarResetBtn: 'Empty Jar',
+  timerActivityPlaceholder: 'Activity name (e.g., Group Reading, Writing…)',
+  timerStartBtn: 'Start',
+  timerPauseBtn: 'Pause',
+  timerDoneBanner: "Time's up — wrap up together!",
+  timerPresetMin: (m) => `${m}m`,
+  timerCustomAdd: '+30s',
+
+  toolDiceTab: 'Dice & Coin',
+  toolGiftTab: 'Mystery Box',
+  toolBreakTab: 'Brain Break',
+  toolMoodTab: 'Mood Poll',
+  toolCheerTab: 'Live Cheer',
+  diceModeLabel: 'Dice',
+  coinModeLabel: 'Coin Flip',
+  diceOneLabel: '1 Die',
+  diceTwoLabel: '2 Dice',
+  diceRollBtn: 'Roll Dice',
+  diceTotalLabel: (n) => `Total: ${n}`,
+  coinFlipBtn: 'Flip Coin',
+  coinHeads: 'HEADS',
+  coinTails: 'TAILS',
+  giftTitle: 'Mystery Gift Boxes',
+  giftSubtitle: 'Pick a colorful box to unlock a joyful classroom surprise!',
+  giftShuffleBtn: 'New Mystery Boxes',
+  giftBoxLabel: (n) => `Box ${n}`,
+  giftTapPrompt: 'Tap to open!',
+  breakTitle: '1-Minute Brain Break',
+  breakPickBtn: 'Pick Brain Break',
+  breakStart30: 'Start 30s',
+  breakStart60: 'Start 60s',
+  breakDoneLabel: 'Awesome break — back to learning!',
+  moodTitle: 'Quick Mood Check-In',
+  moodSubtitle: 'Ask students to hold up their A / B / C / D card or tap to tally live!',
+  moodOptionA: 'Super Happy',
+  moodOptionB: 'Ready to Learn',
+  moodOptionC: 'A Little Tired',
+  moodOptionD: 'Need Help',
+  moodResetBtn: 'Reset Tallies',
+  moodTapHint: 'Tap any mood card to add a vote.',
+  cheerTitle: 'Live Cheer Reactions',
+  cheerSubtitle: 'Send joyful icons flying across the projector screen!',
+  cheerStar: 'Star!',
+  cheerRocket: 'Rocket!',
+  cheerHeart: 'Love!',
+  cheerTrophy: 'Champ!',
+  cheerSparkle: 'Magic!',
+  bonusBtnLabel: '2× Bonus',
+  bonusBannerTitle: 'GOLDEN 2× BONUS QUESTION!',
+
   themeToDark: 'Switch to dark glass mode',
   themeToLight: 'Switch to light glass mode',
   welcomeTitle: 'Welcome to Handsupclass',
@@ -1056,6 +1323,138 @@ const BN: Translations = {
   badgeShowcaseTitle: 'অ্যাচিভমেন্ট ব্যাজসমূহ',
   streakSuffix: (n) => `${n}× স্ট্রিক`,
   greatJobBanner: (pct) => `দারুণ ফলাফল! ক্লাসের ${pct}% উত্তর সঠিক হয়েছে!`,
+
+  teamBattleTitle: 'টিম ব্যাটল রেস',
+  teamBattleBtn: 'টিমস',
+  teamBattleSub: 'আনন্দময় প্রতিযোগিতার জন্য শিক্ষার্থীদের সমানভাবে রঙিন দলে ভাগ করা হয়েছে।',
+  teamsCountOption: (n) => `${n}টি দল`,
+  teamPointsLabel: (pts) => `${pts} পয়েন্ট`,
+  teamLeaderBadge: 'এগিয়ে',
+  teamEmptySub: 'টিম রেস শুরু করতে কার্ড স্ক্যান করুন!',
+  teamMembersCount: (n) => `${n} জন`,
+  spinWheelBtn: 'হুইল',
+  spinWheelTitle: 'স্পিন দ্য হুইল — ভাগ্যচক্র',
+  spinNowBtn: 'চাকা ঘোরান',
+  spinningText: 'ঘুরছে…',
+  avoidRepeatsLabel: 'একই নাম বাদ দিন',
+  resetWheelBtn: 'রিসেট',
+  wheelWinnerLabel: 'আজকের ভাগ্যবান তারকা!',
+  spinAgainBtn: 'আবার ঘোরান',
+  wheelAllPicked: 'সবার নাম উঠে গেছে! আবার শুরু করতে রিসেট করুন।',
+  wheelNoStudents: 'চাকা ঘোরাতে আগে এই ক্লাসে শিক্ষার্থী যোগ করুন।',
+  wheelRemainingLabel: (left, total) => `${total} জনের মধ্যে ${left} জন বাকি`,
+  todaysStarsBtn: 'আজকের তারকা',
+  todaysStarsTitle: 'আজকের সেরা তারকারা',
+  todaysStarsSubtitle: 'সবার চেষ্টা, স্ট্রিক ও দলীয় জয়ের আনন্দ উৎসব!',
+  celebrateAgainBtn: 'আবার উদযাপন',
+  starTopStreak: 'সর্বোচ্চ স্ট্রিক তারকা',
+  starMostActive: 'সবচেয়ে সক্রিয় চ্যাম্প',
+  starWinningTeam: 'বিজয়ী দল',
+  starClassAccuracy: 'ক্লাসের সঠিকতা',
+  starNoDataYet: 'সেলিব্রেশন স্লাইড সাজাতে কিছু উত্তর স্ক্যান করুন!',
+  drumRollLabel: 'ড্রাম-রোল…',
+
+  toolsBtn: 'টুলস',
+  toolsModalTitle: 'ক্লাসরুম টুলস',
+  toolsModalSubtitle: 'আনন্দের সাথে ক্লাস পরিচালনার ৬টি প্রজেক্টর-উপযোগী স্মার্ট টুল।',
+  toolNoiseTab: 'নয়েজ মিটার',
+  toolLightTab: 'ট্রাফিক লাইট',
+  toolBellTab: 'মনোযোগ বেল',
+  toolGroupsTab: 'গ্রুপ মেকার',
+  toolJarTab: 'স্টার জার',
+  toolTimerTab: 'টাইমার',
+  noiseStartMic: 'মাইক্রোফোন চালু করুন',
+  noiseStopMic: 'বন্ধ করুন',
+  noiseSensitivity: 'সংবেদনশীলতা',
+  noiseAlertSound: 'সতর্ক চিম চালু রাখুন',
+  noiseStatusIdle: 'শোনার জন্য প্রস্তুত',
+  noiseStatusQuiet: 'দারুণ শান্ত!',
+  noiseStatusModerate: 'ফিসফিস মাত্রা',
+  noiseStatusLoud: 'একটু বেশি শব্দ!',
+  noiseHintQuiet: 'অসাধারণ মনোযোগ — এভাবেই শান্ত থাকুন।',
+  noiseHintModerate: 'সুন্দর আলোচনা — নরম গলায় কথা বলুন।',
+  noiseHintLoud: 'শব্দ বেড়ে গেছে! চলুন সবাই একটু শান্ত হই।',
+  noiseErrDenied: 'মাইক্রোফোনের অনুমতি পাওয়া যায়নি। লাইভ নয়েজ মিটার চালাতে ব্রাউজারে মাইক্রোফোন অনুমতি দিন।',
+  noiseErrUnsupported: 'এই ব্রাউজারে লাইভ মাইক্রোফোন সাপোর্ট নেই।',
+  lightRedTitle: 'নীরব কাজ',
+  lightRedDesc: 'নিজের কাজে মনোযোগ — একদম চুপচাপ।',
+  lightYellowTitle: 'ফিসফিস আলোচনা',
+  lightYellowDesc: 'পাশের বন্ধুর সাথে নরম স্বরে কথা বলুন।',
+  lightGreenTitle: 'দলীয় আলোচনা',
+  lightGreenDesc: 'দলের সবার সাথে আনন্দে মতবিনিময় করুন!',
+  bellBtnDesk: 'ডেস্ক বেল',
+  bellBtnChime: 'ম্যাজিক চিম',
+  bellBtnClap: 'তালি সিগন্যাল',
+  bellBtnWhistle: 'হুইসেল',
+  bellMsgEyes: 'চোখ বোর্ডে!',
+  bellMsgHands: 'সবাই হাত উপরে!',
+  bellMsgQuiet: 'সবাই শান্ত হই!',
+  bellMsgFreeze: 'স্থির হয়ে শুনুন!',
+  bellCustomPlaceholder: 'অথবা নিজের মতো প্রজেক্টর বার্তা লিখুন…',
+  bellTapHint: 'যেকোনো সাউন্ড বাটনে ট্যাপ করলে আওয়াজ বাজবে ও স্ক্রিনে বড় বার্তা দেখাবে।',
+  groupsSizeLabel: 'দলের সদস্য',
+  groupsShuffleBtn: 'নতুন গ্রুপ বানান',
+  groupsCopyBtn: 'কপি করুন',
+  groupsCopiedBtn: 'কপি হয়েছে!',
+  groupsLabel: (n) => `দল ${n}`,
+  groupsEmptySub: 'র‍্যান্ডম গ্রুপ বানাতে আগে এই ক্লাসে শিক্ষার্থী যোগ করুন।',
+  jarTitle: 'ক্লাস স্টার জার',
+  jarGoalLabel: 'লক্ষ্য',
+  jarProgressLabel: (cur, goal) => `${cur} / ${goal} স্টার`,
+  jarFullBanner: 'জার পূর্ণ! দারুণ পুরস্কারের সময়!',
+  jarReasonFocus: 'দারুণ মনোযোগ',
+  jarReasonHelp: 'সহায়তা',
+  jarReasonReady: 'দ্রুত প্রস্তুতি',
+  jarReasonTeam: 'টিম স্পিরিট',
+  jarResetBtn: 'জার খালি করুন',
+  timerActivityPlaceholder: 'কাজের নাম (যেমন: দলীয় পাঠ, লেখা…)',
+  timerStartBtn: 'শুরু',
+  timerPauseBtn: 'বিরতি',
+  timerDoneBanner: 'সময় শেষ — সবাই একসাথে শেষ করুন!',
+  timerPresetMin: (m) => `${m}মি`,
+  timerCustomAdd: '+৩০সে',
+
+  toolDiceTab: 'ডাইস ও কয়েন',
+  toolGiftTab: 'মিস্ট্রি বক্স',
+  toolBreakTab: 'ব্রেইন ব্রেক',
+  toolMoodTab: 'মুড চেক-ইন',
+  toolCheerTab: 'লাইভ চিয়ার',
+  diceModeLabel: 'ছক্কা (ডাইস)',
+  coinModeLabel: 'কয়েন টস',
+  diceOneLabel: '১টি ছক্কা',
+  diceTwoLabel: '২টি ছক্কা',
+  diceRollBtn: 'ছক্কা গড়ান',
+  diceTotalLabel: (n) => `মোট: ${n}`,
+  coinFlipBtn: 'কয়েন টস করুন',
+  coinHeads: 'হেড',
+  coinTails: 'টেল',
+  giftTitle: 'মিস্ট্রি গিফট বক্স',
+  giftSubtitle: 'মজার সারপ্রাইজ খুলতে যেকোনো একটি রঙিন বক্স বেছে নিন!',
+  giftShuffleBtn: 'নতুন গিফট বক্স',
+  giftBoxLabel: (n) => `বক্স ${n}`,
+  giftTapPrompt: 'খুলতে ট্যাপ করুন!',
+  breakTitle: '১-মিনিট ব্রেইন ব্রেক',
+  breakPickBtn: 'অ্যাক্টিভিটি বেছে নিন',
+  breakStart30: '৩০ সেকেন্ড',
+  breakStart60: '৬০ সেকেন্ড',
+  breakDoneLabel: 'দারুণ বিরতি — এবার পড়াশোনায় ফিরি!',
+  moodTitle: 'ক্লাস মুড চেক-ইন',
+  moodSubtitle: 'শিক্ষার্থীদের A / B / C / D কার্ড তুলে ধরতে বলুন অথবা ট্যাপ করে গুনুন!',
+  moodOptionA: 'দারুণ খুশি',
+  moodOptionB: 'শেখার জন্য প্রস্তুত',
+  moodOptionC: 'একটু ক্লান্ত',
+  moodOptionD: 'আরেকবার বুঝিয়ে দিন',
+  moodResetBtn: 'গণনা রিসেট',
+  moodTapHint: 'ভোট যোগ করতে যেকোনো মুড কার্ডে ট্যাপ করুন।',
+  cheerTitle: 'লাইভ চিয়ার রিয়্যাকশন',
+  cheerSubtitle: 'এক ক্লিকেই প্রজেক্টর স্ক্রিনে আনন্দের আইকন উড়িয়ে দিন!',
+  cheerStar: 'তারা!',
+  cheerRocket: 'রকেট!',
+  cheerHeart: 'ভালোবাসা!',
+  cheerTrophy: 'চ্যাম্প!',
+  cheerSparkle: 'ম্যাজিক!',
+  bonusBtnLabel: '২× বোনাস',
+  bonusBannerTitle: 'গোল্ডেন ২× বোনাস প্রশ্ন!',
 
   themeToDark: 'ডার্ক গ্লাস মোড চালু করুন',
   themeToLight: 'লাইট গ্লাস মোড চালু করুন',

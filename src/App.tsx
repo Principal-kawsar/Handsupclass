@@ -9,6 +9,7 @@ import {
   Moon,
   Loader2,
   ScanLine,
+  Sparkles,
   Sun,
   Users,
   X,
@@ -60,6 +61,8 @@ import { PWAInstallButton } from './components/PWAInstallButton';
 import { CloudSyncControl, GoogleMark, type SyncStatus } from './components/CloudSyncControl';
 import { HandsupLogo } from './components/HandsupLogo';
 import { WelcomeOnboardingCard } from './components/WelcomeOnboardingCard';
+import { computeClassGamification } from './lib/gamification';
+import { ClassroomToolsModal } from './components/ClassroomToolsModal';
 
 const FOLLOW_SESSION_KEY = 'cardpulse_follow_session_v1';
 const THEME_KEY = 'handsupclass_theme_v1';
@@ -69,6 +72,7 @@ export default function App() {
   const [state, setState] = useState<AppState>(() => loadState());
   const [activeTab, setActiveTab] = useState<ActiveTab>('quizzes');
   const [isPresenting, setIsPresenting] = useState(false);
+  const [showTools, setShowTools] = useState(false);
 
   // Firebase Cloud Sync state
   const [user, setUser] = useState<User | null>(null);
@@ -860,6 +864,16 @@ export default function App() {
             />
             <button
               type="button"
+              onClick={() => setShowTools(true)}
+              aria-label={t.toolsModalTitle}
+              title={t.toolsModalTitle}
+              className="btn-3d btn-3d-glass min-h-[38px] px-2.5 inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-100 hover:text-indigo-700 dark:hover:text-sky-300 rounded-xl whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <Sparkles className="w-4 h-4 text-fuchsia-600 dark:text-fuchsia-300" />
+              <span className="hidden lg:inline">{t.toolsBtn}</span>
+            </button>
+            <button
+              type="button"
               onClick={() => setIsDark((v) => !v)}
               aria-label={isDark ? t.themeToLight : t.themeToDark}
               title={isDark ? t.themeToLight : t.themeToDark}
@@ -1081,9 +1095,19 @@ export default function App() {
           activeQuiz={activeQuiz}
           activeQuestionIndex={clampedQIndex}
           questionResponses={questionResponses}
+          quizResponses={quizResponses}
+          gamificationSummary={computeClassGamification(activeClass, state.quizzes, state.responses)}
           initialDark={isDark}
           onChangeQuestionIndex={changeActiveQuestionIndex}
           onClose={() => setIsPresenting(false)}
+        />
+      )}
+
+      {/* Classroom Management Tools Modal */}
+      {showTools && (
+        <ClassroomToolsModal
+          activeClass={activeClass}
+          onClose={() => setShowTools(false)}
         />
       )}
     </div>

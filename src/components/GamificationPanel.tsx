@@ -2,8 +2,8 @@ import { useState } from 'react';
 import {
   Award,
   Crown,
+  Dices,
   Flame,
-  Medal,
   PartyPopper,
   ScanLine,
   Star,
@@ -11,18 +11,27 @@ import {
   Trophy,
   Zap,
 } from 'lucide-react';
+import type { ClassRoster, Quiz, RecordedResponse } from '../types';
 import {
   getLevelTierKey,
   type BadgeId,
   type ClassGamificationSummary,
 } from '../lib/gamification';
+import { getStudentAvatar } from '../lib/avatars';
 import { playCelebrationChime } from '../lib/audio';
 import { useLanguage, type Translations } from '../lib/i18n';
 import { ConfettiBurst } from './ConfettiBurst';
+import { StudentAvatarOrb } from './StudentAvatarOrb';
+import { TeamBattleCard } from './TeamBattleCard';
+import { SpinWheelModal } from './SpinWheelModal';
+import { TodaysStarsModal } from './TodaysStarsModal';
 
 interface GamificationPanelProps {
   summary: ClassGamificationSummary;
   onOpenScan: () => void;
+  activeClass?: ClassRoster | null;
+  activeQuiz?: Quiz | null;
+  quizResponses?: Record<string, Record<number, RecordedResponse>>;
 }
 
 const BADGE_META: Record<
@@ -90,9 +99,17 @@ function getTierLabel(level: number, t: Translations): string {
   return t.tierStarter;
 }
 
-export function GamificationPanel({ summary, onOpenScan }: GamificationPanelProps) {
-  const { t } = useLanguage();
+export function GamificationPanel({
+  summary,
+  onOpenScan,
+  activeClass = null,
+  activeQuiz = null,
+  quizResponses = {},
+}: GamificationPanelProps) {
+  const { t, lang } = useLanguage();
   const [confettiKey, setConfettiKey] = useState(0);
+  const [showWheel, setShowWheel] = useState(false);
+  const [showStars, setShowStars] = useState(false);
 
   const activeStudents = summary.students.filter((s) => s.xp > 0);
   const top3 = activeStudents.slice(0, 3);
@@ -184,6 +201,24 @@ export function GamificationPanel({ summary, onOpenScan }: GamificationPanelProp
 
             <button
               type="button"
+              onClick={() => setShowWheel(true)}
+              className="btn-3d btn-3d-glass inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer"
+            >
+              <Dices className="w-4 h-4 text-fuchsia-600 dark:text-fuchsia-300" />
+              {t.spinWheelBtn}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowStars(true)}
+              className="btn-3d btn-3d-primary inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer"
+            >
+              <Trophy className="w-4 h-4" />
+              {t.todaysStarsBtn}
+            </button>
+
+            <button
+              type="button"
               onClick={triggerCelebrate}
               className="btn-3d btn-3d-amber inline-flex items-center gap-2 min-h-[44px] px-4 rounded-xl text-sm font-bold whitespace-nowrap cursor-pointer"
             >
@@ -233,12 +268,17 @@ export function GamificationPanel({ summary, onOpenScan }: GamificationPanelProp
                 {/* 2nd Place (left on desktop) */}
                 {top3[1] && (
                   <div className="podium-silver rounded-2xl p-5 text-center space-y-2 order-2 sm:order-1 sm:translate-y-2">
-                    <div className="w-11 h-11 mx-auto rounded-xl bg-gradient-to-br from-slate-200 to-slate-500 text-white flex items-center justify-center icon-orb-3d">
-                      <Medal className="w-6 h-6" />
+                    <div className="flex justify-center">
+                      <StudentAvatarOrb cardNumber={top3[1].cardNumber} size="md" />
                     </div>
                     <div className="font-mono text-xs font-bold text-slate-600 dark:text-slate-300">#2</div>
                     <div className="font-display text-base font-extrabold text-slate-900 dark:text-slate-100 truncate">
                       {top3[1].name}
+                    </div>
+                    <div className="text-[11px] font-semibold text-indigo-700 dark:text-sky-300">
+                      {lang === 'bn'
+                        ? getStudentAvatar(top3[1].cardNumber).titleBn
+                        : getStudentAvatar(top3[1].cardNumber).titleEn}
                     </div>
                     <div className="text-xs font-bold text-slate-700 dark:text-slate-200 tabular-nums">
                       {t.totalXpLabel(top3[1].xp)} · LV {top3[1].level}
@@ -253,17 +293,23 @@ export function GamificationPanel({ summary, onOpenScan }: GamificationPanelProp
                 {/* 1st Place (center elevated) */}
                 {top3[0] && (
                   <div className="podium-gold rounded-3xl p-6 text-center space-y-2.5 order-1 sm:order-2 sm:-translate-y-2">
-                    <div className="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-yellow-300 via-amber-400 to-orange-500 text-white flex items-center justify-center icon-orb-3d">
-                      <Crown className="w-8 h-8" />
+                    <Crown className="w-6 h-6 mx-auto text-amber-600 dark:text-amber-300" />
+                    <div className="flex justify-center">
+                      <StudentAvatarOrb cardNumber={top3[0].cardNumber} size="lg" />
                     </div>
-                    <div className="font-mono text-xs font-extrabold text-amber-900">#1</div>
+                    <div className="font-mono text-xs font-extrabold text-amber-900 dark:text-amber-200">#1</div>
                     <div className="font-display text-lg font-extrabold text-slate-900 dark:text-slate-100 truncate">
                       {top3[0].name}
                     </div>
-                    <div className="text-sm font-extrabold text-amber-950 tabular-nums">
+                    <div className="text-xs font-bold text-amber-800 dark:text-amber-200">
+                      {lang === 'bn'
+                        ? getStudentAvatar(top3[0].cardNumber).titleBn
+                        : getStudentAvatar(top3[0].cardNumber).titleEn}
+                    </div>
+                    <div className="text-sm font-extrabold text-amber-950 dark:text-white tabular-nums">
                       {t.totalXpLabel(top3[0].xp)} · LV {top3[0].level}
                     </div>
-                    <div className="text-xs font-semibold text-amber-900/80 tabular-nums">
+                    <div className="text-xs font-semibold text-amber-900/80 dark:text-amber-100/85 tabular-nums">
                       {top3[0].accuracy ?? 0}%
                       {top3[0].bestStreak >= 2 && ` · ${t.streakSuffix(top3[0].bestStreak)}`}
                     </div>
@@ -273,17 +319,22 @@ export function GamificationPanel({ summary, onOpenScan }: GamificationPanelProp
                 {/* 3rd Place (right on desktop) */}
                 {top3[2] && (
                   <div className="podium-bronze rounded-2xl p-5 text-center space-y-2 order-3 sm:translate-y-4">
-                    <div className="w-11 h-11 mx-auto rounded-xl bg-gradient-to-br from-orange-300 to-amber-700 text-white flex items-center justify-center icon-orb-3d">
-                      <Award className="w-6 h-6" />
+                    <div className="flex justify-center">
+                      <StudentAvatarOrb cardNumber={top3[2].cardNumber} size="md" />
                     </div>
-                    <div className="font-mono text-xs font-bold text-orange-900">#3</div>
+                    <div className="font-mono text-xs font-bold text-orange-900 dark:text-orange-200">#3</div>
                     <div className="font-display text-base font-extrabold text-slate-900 dark:text-slate-100 truncate">
                       {top3[2].name}
                     </div>
-                    <div className="text-xs font-bold text-orange-950 tabular-nums">
+                    <div className="text-[11px] font-semibold text-orange-800 dark:text-orange-200">
+                      {lang === 'bn'
+                        ? getStudentAvatar(top3[2].cardNumber).titleBn
+                        : getStudentAvatar(top3[2].cardNumber).titleEn}
+                    </div>
+                    <div className="text-xs font-bold text-orange-950 dark:text-white tabular-nums">
                       {t.totalXpLabel(top3[2].xp)} · LV {top3[2].level}
                     </div>
-                    <div className="text-[11px] font-semibold text-orange-900/80 tabular-nums">
+                    <div className="text-[11px] font-semibold text-orange-900/80 dark:text-orange-100/85 tabular-nums">
                       {top3[2].accuracy ?? 0}%
                       {top3[2].bestStreak >= 2 && ` · ${t.streakSuffix(top3[2].bestStreak)}`}
                     </div>
@@ -336,6 +387,13 @@ export function GamificationPanel({ summary, onOpenScan }: GamificationPanelProp
             </div>
           </section>
 
+          {/* Live Team Battle Race */}
+          <TeamBattleCard
+            activeClass={activeClass}
+            activeQuiz={activeQuiz}
+            quizResponses={quizResponses}
+          />
+
           {/* Full Student XP Leaderboard Table */}
           <section className="glass-surface-strong rounded-3xl overflow-hidden">
             <div className="px-5 py-4 border-b border-slate-900/5 flex items-center justify-between gap-3">
@@ -382,9 +440,16 @@ export function GamificationPanel({ summary, onOpenScan }: GamificationPanelProp
                         )}
                       </td>
                       <td className="py-3 px-3">
-                        <div className="font-semibold text-slate-900 dark:text-slate-100">{stu.name}</div>
-                        <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono tabular-nums">
-                          #{String(stu.cardNumber).padStart(2, '0')} · {getTierLabel(stu.level, t)}
+                        <div className="flex items-center gap-2.5">
+                          <StudentAvatarOrb cardNumber={stu.cardNumber} size="sm" />
+                          <div className="min-w-0">
+                            <div className="font-semibold text-slate-900 dark:text-slate-100 truncate">
+                              {stu.name}
+                            </div>
+                            <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono tabular-nums truncate">
+                              #{String(stu.cardNumber).padStart(2, '0')} · {lang === 'bn' ? getStudentAvatar(stu.cardNumber).titleBn : getStudentAvatar(stu.cardNumber).titleEn} · {getTierLabel(stu.level, t)}
+                            </div>
+                          </div>
                         </div>
                       </td>
                       <td className="py-3 px-3">
@@ -454,6 +519,23 @@ export function GamificationPanel({ summary, onOpenScan }: GamificationPanelProp
             </div>
           </section>
         </>
+      )}
+
+      {showWheel && (
+        <SpinWheelModal
+          students={activeClass?.students ?? []}
+          onClose={() => setShowWheel(false)}
+        />
+      )}
+
+      {showStars && (
+        <TodaysStarsModal
+          activeClass={activeClass}
+          activeQuiz={activeQuiz}
+          quizResponses={quizResponses}
+          summary={summary}
+          onClose={() => setShowStars(false)}
+        />
       )}
     </div>
   );

@@ -627,9 +627,75 @@
   animation: reveal-pop 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+@keyframes float-up-reaction {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.6) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+    transform: translate3d(calc(var(--drift-x, 20px) * 0.2), -10vh, 0) scale(1.1) rotate(calc(var(--spin, 25deg) * 0.3));
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--drift-x, 30px), -88vh, 0) scale(0.95) rotate(var(--spin, 45deg));
+    opacity: 0;
+  }
+}
+
+.reaction-orb {
+  position: fixed;
+  bottom: -48px;
+  pointer-events: none;
+  z-index: 95;
+  will-change: transform, opacity;
+  animation: float-up-reaction var(--dur, 2.2s) cubic-bezier(0.18, 0.65, 0.3, 1) forwards;
+}
+
+@keyframes dice-tumble {
+  0% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(-18deg) scale(1.08); }
+  50% { transform: rotate(16deg) scale(0.95); }
+  75% { transform: rotate(-10deg) scale(1.06); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+
+.animate-dice-tumble {
+  animation: dice-tumble 420ms ease-in-out infinite;
+}
+
+@keyframes coin-spin {
+  0% { transform: rotateY(0deg) scale(1); }
+  50% { transform: rotateY(540deg) scale(1.12); }
+  100% { transform: rotateY(1080deg) scale(1); }
+}
+
+.animate-coin-spin {
+  animation: coin-spin 700ms cubic-bezier(0.22, 0.68, 0.28, 1) both;
+}
+
+@keyframes golden-glow {
+  0%, 100% {
+    box-shadow: 0 0 28px rgba(251, 191, 36, 0.38), inset 0 0 24px rgba(251, 191, 36, 0.14);
+  }
+  50% {
+    box-shadow: 0 0 54px rgba(251, 191, 36, 0.68), inset 0 0 36px rgba(251, 191, 36, 0.26);
+  }
+}
+
+.golden-bonus-frame {
+  animation: golden-glow 2s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .aurora-orb,
   .confetti-piece,
+  .reaction-orb,
+  .animate-dice-tumble,
+  .animate-coin-spin,
+  .golden-bonus-frame,
   .animate-view-in,
   .bar-grow-reveal,
   .reveal-pop,

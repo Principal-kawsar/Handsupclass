@@ -1,23 +1,31 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BarChart3,
   Check,
   ChevronLeft,
   ChevronRight,
   Clock,
+  Dices,
   Eye,
   EyeOff,
+  Heart,
   Maximize2,
   Minimize2,
   Moon,
   Pause,
   Play,
+  Rocket,
   RotateCcw,
+  Sparkles,
+  Star,
   Sun,
+  Swords,
+  Trophy,
   Users,
   Volume2,
   VolumeX,
   X,
+  Zap,
 } from 'lucide-react';
 import {
   ANSWER_OPTIONS,
@@ -26,15 +34,30 @@ import {
   type Quiz,
   type RecordedResponse,
 } from '../types';
-import { playCelebrationChime, playRevealPop, playTimerDone, playTimerTick } from '../lib/audio';
+import type { ClassGamificationSummary } from '../lib/gamification';
+import {
+  playApplauseCheer,
+  playBonusPowerUp,
+  playDrumRoll,
+  playRevealPop,
+  playTimerDone,
+  playTimerTick,
+} from '../lib/audio';
 import { useLanguage } from '../lib/i18n';
 import { ConfettiBurst } from './ConfettiBurst';
+import { SpinWheelModal } from './SpinWheelModal';
+import { TeamBattleCard } from './TeamBattleCard';
+import { TodaysStarsModal } from './TodaysStarsModal';
+import { ClassroomToolsModal } from './ClassroomToolsModal';
+import { ReactionBurstLayer, useReactionBurst } from './ReactionBurstLayer';
 
 interface PresentModeViewProps {
   activeClass: ClassRoster | null;
   activeQuiz: Quiz;
   activeQuestionIndex: number;
   questionResponses: Record<number, RecordedResponse>;
+  quizResponses?: Record<string, Record<number, RecordedResponse>>;
+  gamificationSummary?: ClassGamificationSummary;
   initialDark?: boolean;
   onChangeQuestionIndex: (index: number) => void;
   onClose: () => void;
@@ -42,11 +65,25 @@ interface PresentModeViewProps {
 
 const TIMER_PRESETS = [15, 30, 45, 60, 90] as const;
 
+const EMPTY_SUMMARY: ClassGamificationSummary = {
+  totalXp: 0,
+  classLevel: 1,
+  classLevelProgressPct: 0,
+  xpToNextClassLevel: 500,
+  topStreak: 0,
+  perfectQuizCount: 0,
+  totalBadgesUnlocked: 0,
+  assessedQuizCount: 0,
+  students: [],
+};
+
 export function PresentModeView({
   activeClass,
   activeQuiz,
   activeQuestionIndex,
   questionResponses,
+  quizResponses = {},
+  gamificationSummary = EMPTY_SUMMARY,
   initialDark = false,
   onChangeQuestionIndex,
   onClose,
@@ -54,10 +91,18 @@ export function PresentModeView({
   const { t } = useLanguage();
   const [showGraph, setShowGraph] = useState(false);
   const [revealAnswer, setRevealAnswer] = useState(false);
+  const [isDrumRolling, setIsDrumRolling] = useState(false);
   const [showRosterStrip, setShowRosterStrip] = useState(true);
   const [darkBoard, setDarkBoard] = useState(initialDark);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [showWheel, setShowWheel] = useState(false);
+  const [showTeams, setShowTeams] = useState(false);
+  const [showStars, setShowStars] = useState(false);
+  const [showTools, setShowTools] = useState(false);
+  const [bonusIds, setBonusIds] = useState<Set<string>>(() => new Set());
+  const { items: reactions, launch: launchReaction } = useReactionBurst(soundEnabled);
+  const drumRollTimerRef = useRef<number | null>(null);
 
   const [timerDuration, setTimerDuration] = useState<number>(30);
   const [timeLeft, setTimeLeft] = useState<number>(30);
@@ -66,14 +111,43 @@ export function PresentModeView({
 
   const clampedIndex = Math.min(activeQuestionIndex, Math.max(0, activeQuiz.questions.length - 1));
   const question = activeQuiz.questions[clampedIndex] ?? null;
+  const isBonusQuestion = question ? bonusIds.has(question.id) : false;
+
+  const toggleBonusQuestion = useCallback(() => {
+    if (!question) return;
+    setBonusIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(question.id)) {
+        next.delete(question.id);
+      } else {
+        next.add(question.id);
+        if (soundEnabled) playBonusPowerUp();
+        setConfettiKey((k) => k + 1);
+      }
+      return next;
+    });
+  }, [question, soundEnabled]);
+
+  const clearDrumRollTimer = useCallback(() => {
+    if (drumRollTimerRef.current !== null) {
+      window.clearTimeout(drumRollTimerRef.current);
+      drumRollTimerRef.current = null;
+    }
+  }, []);
 
   // Reset reveal/graph/timer when moving to a new question
   useEffect(() => {
+    clearDrumRollTimer();
+    setIsDrumRolling(false);
     setRevealAnswer(false);
     setShowGraph(false);
     setTimerRunning(false);
     setTimeLeft(timerDuration);
-  }, [clampedIndex, activeQuiz.id, timerDuration]);
+  }, [clampedIndex, activeQuiz.id, timerDuration, clearDrumRollTimer]);
+
+  useEffect(() => {
+    return () => clearDrumRollTimer();
+  }, [clearDrumRollTimer]);
 
   // Countdown tick loop
   useEffect(() => {
@@ -102,9 +176,57 @@ export function PresentModeView({
     return () => document.removeEventListener('fullscreenchange', handler);
   }, []);
 
+  const stats = useMemo(() => {
+    const counts: Record<AnswerOption, number> = { A: 0, B: 0, C: 0, D: 0 };
+    Object.values(questionResponses).forEach((rec) => {
+      counts[rec.answer]++;
+    });
+    const total = counts.A + counts.B + counts.C + counts.D;
+    const maxCount = Math.max(1, counts.A, counts.B, counts.C, counts.D);
+    return { counts, total, maxCount };
+  }, [questionResponses]);
+
+  const correctCount = question ? stats.counts[question.correctAnswer] : 0;
+  const classAccuracyPct = stats.total > 0 ? Math.round((correctCount / stats.total) * 100) : 0;
+
+  const handleToggleReveal = useCallback(() => {
+    if (isDrumRolling) return;
+    if (revealAnswer) {
+      setRevealAnswer(false);
+      return;
+    }
+    const finishReveal = () => {
+      setIsDrumRolling(false);
+      setRevealAnswer(true);
+      setShowGraph(true);
+      if (stats.total > 0 && classAccuracyPct >= 60) {
+        setConfettiKey((k) => k + 1);
+        if (soundEnabled) playApplauseCheer();
+      } else if (soundEnabled) {
+        playRevealPop();
+      }
+    };
+
+    if (soundEnabled) {
+      setIsDrumRolling(true);
+      playDrumRoll(620);
+      clearDrumRollTimer();
+      drumRollTimerRef.current = window.setTimeout(() => {
+        drumRollTimerRef.current = null;
+        finishReveal();
+      }, 620);
+    } else {
+      finishReveal();
+    }
+  }, [isDrumRolling, revealAnswer, stats.total, classAccuracyPct, soundEnabled, clearDrumRollTimer]);
+
   // Keyboard shortcuts for classroom clickers & laptops
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (showWheel || showTeams || showStars || showTools) {
+        if (e.key === 'Escape' && showTeams) setShowTeams(false);
+        return;
+      }
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement) {
         return;
       }
@@ -133,16 +255,12 @@ export function PresentModeView({
       } else if (e.key.toLowerCase() === 'g') {
         setShowGraph((v) => !v);
       } else if (e.key.toLowerCase() === 'r') {
-        setRevealAnswer((v) => {
-          const next = !v;
-          if (next) setShowGraph(true);
-          return next;
-        });
+        handleToggleReveal();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [clampedIndex, activeQuiz.questions.length, onChangeQuestionIndex, onClose, timeLeft, timerDuration]);
+  }, [clampedIndex, activeQuiz.questions.length, onChangeQuestionIndex, onClose, timeLeft, timerDuration, handleToggleReveal, showWheel, showTeams, showStars, showTools]);
 
   async function toggleFullscreen() {
     try {
@@ -175,16 +293,6 @@ export function PresentModeView({
       setTimerRunning((r) => !r);
     }
   }
-
-  const stats = useMemo(() => {
-    const counts: Record<AnswerOption, number> = { A: 0, B: 0, C: 0, D: 0 };
-    Object.values(questionResponses).forEach((rec) => {
-      counts[rec.answer]++;
-    });
-    const total = counts.A + counts.B + counts.C + counts.D;
-    const maxCount = Math.max(1, counts.A, counts.B, counts.C, counts.D);
-    return { counts, total, maxCount };
-  }, [questionResponses]);
 
   const studentsSorted = useMemo(
     () => [...(activeClass?.students ?? [])].sort((a, b) => a.cardNumber - b.cardNumber),
@@ -250,9 +358,6 @@ export function PresentModeView({
     },
   };
 
-  const correctCount = question ? stats.counts[question.correctAnswer] : 0;
-  const classAccuracyPct = stats.total > 0 ? Math.round((correctCount / stats.total) * 100) : 0;
-
   if (!question) {
     return null;
   }
@@ -264,7 +369,8 @@ export function PresentModeView({
       aria-modal="true"
       aria-label="Projector Present Mode"
     >
-      <ConfettiBurst triggerKey={confettiKey} count={56} />
+      <ConfettiBurst triggerKey={confettiKey} count={isBonusQuestion ? 78 : 56} />
+      <ReactionBurstLayer items={reactions} />
 
       {/* Top Countdown Progress Strip */}
       <div className={`h-2 w-full ${darkBoard ? 'bg-white/10' : 'bg-white/60'} shrink-0`}>
@@ -386,7 +492,22 @@ export function PresentModeView({
       </header>
 
       {/* Main Projector Canvas */}
-      <main className="flex-1 overflow-y-auto px-5 sm:px-10 lg:px-16 py-6 sm:py-10 flex flex-col justify-center gap-8 max-w-6xl w-full mx-auto">
+      <main
+        className={`flex-1 overflow-y-auto px-5 sm:px-10 lg:px-16 py-6 sm:py-10 flex flex-col justify-center gap-8 max-w-6xl w-full mx-auto transition-all duration-300 ${
+          isBonusQuestion
+            ? 'rounded-3xl my-2 border-2 border-amber-400/80 bg-amber-400/8 golden-bonus-frame'
+            : ''
+        }`}
+      >
+        {isBonusQuestion && (
+          <div className="text-center reveal-pop">
+            <span className="inline-flex items-center gap-2 px-5 py-2 rounded-2xl bg-gradient-to-r from-yellow-400 via-amber-500 to-orange-500 text-amber-950 font-display text-sm sm:text-base font-extrabold tracking-wide shadow-[0_8px_24px_rgba(245,158,11,0.5)]">
+              <Zap className="w-4 h-4 fill-current" />
+              {t.bonusBannerTitle}
+            </span>
+          </div>
+        )}
+
         {timeLeft === 0 && (
           <div className="text-center">
             <span className="inline-flex items-center gap-2 text-sm font-bold text-red-600 dark:text-red-400">
@@ -397,7 +518,7 @@ export function PresentModeView({
 
         {revealAnswer && stats.total > 0 && classAccuracyPct >= 60 && (
           <div className="text-center">
-            <span className="inline-flex items-center gap-2 text-sm sm:text-base font-extrabold text-emerald-700">
+            <span className="inline-flex items-center gap-2 text-sm sm:text-base font-extrabold text-emerald-700 dark:text-emerald-300">
               {t.greatJobBanner(classAccuracyPct)}
             </span>
           </div>
@@ -553,6 +674,85 @@ export function PresentModeView({
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
+            onClick={toggleBonusQuestion}
+            aria-pressed={isBonusQuestion}
+            className={`btn-3d inline-flex items-center gap-1.5 min-h-[42px] px-3 rounded-xl text-xs font-extrabold cursor-pointer ${
+              isBonusQuestion ? 'btn-3d-amber' : controlBtn
+            }`}
+          >
+            <Zap className={`w-4 h-4 ${isBonusQuestion ? 'fill-current' : 'text-amber-500'}`} />
+            <span className="hidden sm:inline">{t.bonusBtnLabel}</span>
+          </button>
+
+          {/* Quick Live Cheer Reactions */}
+          <div className="hidden md:inline-flex items-center gap-1 p-1 rounded-xl bg-slate-900/6 dark:bg-white/10">
+            <button
+              type="button"
+              onClick={() => launchReaction('star')}
+              aria-label={t.cheerStar}
+              title={t.cheerStar}
+              className="w-8 h-8 rounded-lg hover:bg-amber-400/25 text-amber-500 inline-flex items-center justify-center cursor-pointer transition-transform active:scale-90"
+            >
+              <Star className="w-4 h-4 fill-current" />
+            </button>
+            <button
+              type="button"
+              onClick={() => launchReaction('rocket')}
+              aria-label={t.cheerRocket}
+              title={t.cheerRocket}
+              className="w-8 h-8 rounded-lg hover:bg-sky-400/25 text-sky-500 inline-flex items-center justify-center cursor-pointer transition-transform active:scale-90"
+            >
+              <Rocket className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => launchReaction('heart')}
+              aria-label={t.cheerHeart}
+              title={t.cheerHeart}
+              className="w-8 h-8 rounded-lg hover:bg-rose-400/25 text-rose-500 inline-flex items-center justify-center cursor-pointer transition-transform active:scale-90"
+            >
+              <Heart className="w-4 h-4 fill-current" />
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setShowTools(true)}
+            className={`inline-flex items-center gap-1.5 min-h-[42px] px-3 rounded-lg border text-xs font-semibold cursor-pointer ${controlBtn}`}
+          >
+            <Sparkles className="w-4 h-4 text-sky-500" />
+            <span className="hidden sm:inline">{t.toolsBtn}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowWheel(true)}
+            className={`inline-flex items-center gap-1.5 min-h-[42px] px-3 rounded-lg border text-xs font-semibold cursor-pointer ${controlBtn}`}
+          >
+            <Dices className="w-4 h-4 text-fuchsia-500" />
+            <span className="hidden sm:inline">{t.spinWheelBtn}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowTeams(true)}
+            className={`inline-flex items-center gap-1.5 min-h-[42px] px-3 rounded-lg border text-xs font-semibold cursor-pointer ${controlBtn}`}
+          >
+            <Swords className="w-4 h-4 text-rose-500" />
+            <span className="hidden sm:inline">{t.teamBattleBtn}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowStars(true)}
+            className={`inline-flex items-center gap-1.5 min-h-[42px] px-3 rounded-lg border text-xs font-semibold cursor-pointer ${controlBtn}`}
+          >
+            <Trophy className="w-4 h-4 text-amber-500" />
+            <span className="hidden sm:inline">{t.todaysStarsBtn}</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setShowRosterStrip((v) => !v)}
             aria-pressed={showRosterStrip}
             className={`inline-flex items-center gap-1.5 min-h-[42px] px-3 rounded-lg border text-xs font-semibold cursor-pointer ${
@@ -564,7 +764,7 @@ export function PresentModeView({
             }`}
           >
             <Users className="w-4 h-4" />
-            {t.cardsStripBtn}
+            <span className="hidden md:inline">{t.cardsStripBtn}</span>
           </button>
 
           <button
@@ -583,35 +783,82 @@ export function PresentModeView({
 
           <button
             type="button"
-            onClick={() =>
-              setRevealAnswer((v) => {
-                const next = !v;
-                if (next) {
-                  setShowGraph(true);
-                  if (stats.total > 0 && classAccuracyPct >= 60) {
-                    setConfettiKey((k) => k + 1);
-                    if (soundEnabled) playCelebrationChime();
-                  } else if (soundEnabled) {
-                    playRevealPop();
-                  }
-                }
-                return next;
-              })
-            }
+            disabled={isDrumRolling}
+            onClick={handleToggleReveal}
             aria-pressed={revealAnswer}
-            className={`btn-3d inline-flex items-center gap-1.5 min-h-[42px] px-4 rounded-xl text-xs font-bold cursor-pointer ${
-              revealAnswer ? 'btn-3d-emerald' : 'btn-3d-primary'
+            className={`btn-3d inline-flex items-center gap-1.5 min-h-[42px] px-4 rounded-xl text-xs font-bold cursor-pointer disabled:opacity-80 ${
+              revealAnswer ? 'btn-3d-emerald' : isDrumRolling ? 'btn-3d-amber' : 'btn-3d-primary'
             }`}
           >
             {revealAnswer ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
-            {revealAnswer ? t.answerRevealed : t.revealAnswer}
+            {isDrumRolling
+              ? t.drumRollLabel
+              : revealAnswer
+              ? t.answerRevealed
+              : t.revealAnswer}
           </button>
         </div>
 
-        <div className={`hidden xl:block text-[11px] font-mono ${mutedText}`}>
+        <div className={`hidden 2xl:block text-[11px] font-mono ${mutedText}`}>
           {t.shortcutHint}
         </div>
       </footer>
+
+      {showWheel && (
+        <SpinWheelModal
+          students={activeClass?.students ?? []}
+          soundEnabled={soundEnabled}
+          onClose={() => setShowWheel(false)}
+        />
+      )}
+
+      {showTeams && (
+        <div
+          className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-slate-950/65 backdrop-blur-md"
+          role="dialog"
+          aria-modal="true"
+          aria-label={t.teamBattleTitle}
+          onClick={() => setShowTeams(false)}
+        >
+          <div className="w-full max-w-2xl space-y-2.5" onClick={(e) => e.stopPropagation()}>
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => setShowTeams(false)}
+                aria-label={t.exit}
+                className="btn-3d btn-3d-glass inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-xl text-xs font-bold cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+                <span>{t.exit}</span>
+              </button>
+            </div>
+            <TeamBattleCard
+              activeClass={activeClass}
+              activeQuiz={activeQuiz}
+              quizResponses={quizResponses}
+            />
+          </div>
+        </div>
+      )}
+
+      {showStars && (
+        <TodaysStarsModal
+          activeClass={activeClass}
+          activeQuiz={activeQuiz}
+          quizResponses={quizResponses}
+          summary={gamificationSummary}
+          soundEnabled={soundEnabled}
+          onClose={() => setShowStars(false)}
+        />
+      )}
+
+      {showTools && (
+        <ClassroomToolsModal
+          activeClass={activeClass}
+          soundEnabled={soundEnabled}
+          onClose={() => setShowTools(false)}
+        />
+      )}
     </div>
   );
 }
