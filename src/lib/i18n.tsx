@@ -1,0 +1,1083 @@
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+
+export type Language = 'en' | 'bn';
+
+const STORAGE_KEY = 'cardpulse_lang_v1';
+
+export interface Translations {
+  // Navigation & Common
+  navQuizzes: string;
+  navClasses: string;
+  navCards: string;
+  navCardsShort: string;
+  navReports: string;
+  navLiveScan: string;
+  active: string;
+  cancel: string;
+  confirm: string;
+  create: string;
+  done: string;
+  reset: string;
+  exit: string;
+  previous: string;
+  next: string;
+  correct: string;
+  incorrect: string;
+  key: string;
+  card: string;
+  student: string;
+  classLabel: string;
+  quizLabel: string;
+  switchLangLabel: string;
+  switchLangAria: string;
+
+  // Offline & PWA
+  offlineBanner: string;
+  installApp: string;
+  installIOS: string;
+  iosGuideTitle: string;
+  iosStep1Pre: string;
+  iosStep1Bold: string;
+  iosStep1Post: string;
+  iosStep2Pre: string;
+  iosStep2Bold: string;
+  iosStep2Post: string;
+  iosStep3Pre: string;
+  iosStep3Bold: string;
+  iosStep3Post: string;
+  gotIt: string;
+
+  // Quizzes View
+  quizzesTitle: string;
+  quizzesSubtitle: string;
+  generateWithAi: string;
+  newQuiz: string;
+  quizTitleLabel: string;
+  quizTitlePlaceholder: string;
+  notesOptionalLabel: string;
+  notesPlaceholder: string;
+  savedQuizzes: (count: number) => string;
+  noQuizzesYet: string;
+  questionsCount: (count: number) => string;
+  selectOrCreateQuiz: string;
+  optionalQuizNotesPlaceholder: string;
+  present: string;
+  scanQuiz: string;
+  duplicateQuiz: string;
+  deleteQuiz: string;
+  questionN: (n: number) => string;
+  scanThis: string;
+  questionPromptPlaceholder: string;
+  optionPlaceholder: (opt: string) => string;
+  correctKeyBadge: (opt: string) => string;
+  addQuestion: string;
+  modeQuizBuilder: string;
+  modeQuestionBank: string;
+  topicTagLabel: string;
+  topicTagPlaceholder: string;
+  searchQuizzesPlaceholder: string;
+  searchBankPlaceholder: string;
+  allTopicsFilter: string;
+  untaggedFilter: string;
+  bankEmptyTitle: string;
+  bankEmptySub: string;
+  bankAddToActive: string;
+  bankAddedNotice: string;
+  bankEditSource: string;
+  bankCountLabel: (shown: number, total: number) => string;
+  shuffleOrderBtn: string;
+  shuffleOptionsBtn: string;
+  shuffledOrderNotice: string;
+  shuffledOptionsNotice: string;
+  confirmShuffleOptionsText: string;
+  shuffleNowBtn: string;
+
+  // AI Quiz Generator Modal
+  aiModalTitle: string;
+  aiModalSubtitle: string;
+  aiTopicLabel: string;
+  aiTopicPlaceholder: string;
+  aiLanguageLabel: string;
+  aiCountLabel: string;
+  aiCountOption: (n: number) => string;
+  aiGradeLabel: string;
+  aiGradePlaceholder: string;
+  aiTargetLabel: string;
+  aiTargetNew: string;
+  aiTargetAppend: string;
+  aiGenerateBtn: string;
+  aiGenerating: string;
+  aiErrorGeneric: string;
+  aiErrorNetwork: string;
+
+  // Classes View
+  classesTitle: string;
+  classesSubtitle: string;
+  newClass: string;
+  classNameLabel: string;
+  classNamePlaceholder: string;
+  subjectOptionalLabel: string;
+  subjectPlaceholder: string;
+  yourClasses: (count: number) => string;
+  noClassesYet: string;
+  cardsRatio: (count: number, total: number) => string;
+  selectOrCreateClass: string;
+  addSubjectPlaceholder: string;
+  importCsv: string;
+  exportCsv: string;
+  printCards: string;
+  addStudentLabel: string;
+  studentNamePlaceholder: string;
+  cardNumberLabel: string;
+  fullCards: string;
+  addBtn: string;
+  bulkBtn: string;
+  bulkHelper: string;
+  importNamesBtn: string;
+  colCardHash: string;
+  colStudentName: string;
+  colRemove: string;
+  noStudentsYet: string;
+  errAllCardsUsed: string;
+  errBulkLimit: (count: number) => string;
+  msgAddedStudents: (count: number) => string;
+  errCsvEmpty: string;
+  msgCsvComplete: (added: number, updated: number) => string;
+  errCsvSkipped: (skipped: number) => string;
+  rosterSearchPlaceholder: string;
+  rosterNoMatch: string;
+  cardsRemainingLabel: (remaining: number) => string;
+
+  // Card Generator View
+  cardGenTitle: string;
+  cardGenSubtitle: (count: number, pages: number) => string;
+  printA4Cards: string;
+  cardRangeLabel: string;
+  to: string;
+  presetActiveClass: string;
+  presetAll60: string;
+  a4LayoutLabel: string;
+  twoPerPage: string;
+  fourPerPage: string;
+  showStudentNames: string;
+  cutGuides: string;
+  printingTip: string;
+  sheetHeader: (sheet: number, total: number) => string;
+  inspect: string;
+  unassignedCard: string;
+  answerPointingUp: string;
+  topEdgeFacing: (opt: string) => string;
+  previewHoldUp: string;
+  downloadPng: string;
+  jumpToSheetLabel: string;
+
+  // Live Scanner View
+  noClassesOption: string;
+  noQuizzesOption: string;
+  revealAnswer: string;
+  answerRevealed: string;
+  reportBtn: string;
+  modeCamera: string;
+  modeSimulator: string;
+  modePhoto: string;
+  inFrame: string;
+  camRear: string;
+  camFront: string;
+  shuffleCards: string;
+  requestingCamera: string;
+  requestingCameraSub: string;
+  cameraUnavailable: string;
+  cameraErrUnsupported: string;
+  cameraErrDenied: string;
+  cameraErrGeneric: string;
+  trySimulator: string;
+  uploadPhoto: string;
+  photoPromptTitle: string;
+  photoPromptSub: string;
+  chooseImage: string;
+  uploadAnotherPhoto: string;
+  photoNoCards: string;
+  photoDetected: (count: number) => string;
+  recordedToast: (label: string) => string;
+  zoomLabel: string;
+  flashlight: string;
+  flashOn: string;
+  allScannedBanner: (count: number) => string;
+  missingLabel: (count: number) => string;
+  moreCount: (count: number) => string;
+  showAll: string;
+  showLess: string;
+  simBenchNote: string;
+  questionOf: (current: number, total: number) => string;
+  untitledQuestion: string;
+  selectQuizWithQuestion: string;
+  liveResponsesTitle: string;
+  scannedCountLine: (scanned: number, total: number | string) => string;
+  pctCorrect: (pct: number) => string;
+  classChecklistTitle: string;
+  tapToEdit: string;
+  noStudentsInRoster: string;
+  arAnswerStatus: (opt: string, isCorrect: boolean) => string;
+
+  // Present Mode View
+  scannedShort: (scanned: number, total: number) => string;
+  timesUp: string;
+  correctAnswerLabel: (opt: string) => string;
+  votesCount: (count: number) => string;
+  cardsReceivedNote: (scanned: number, total: number) => string;
+  cardsStripBtn: string;
+  revealGraphBtn: string;
+  hideGraphBtn: string;
+  shortcutHint: string;
+
+  // Reports View
+  reportsTitle: string;
+  reportsSubtitle: string;
+  printPdf: string;
+  clearData: string;
+  clearResultsConfirm: string;
+  singleQuiz: string;
+  multiQuizProgress: string;
+  progressTitle: string;
+  progressSubtitle: (count: number, className: string) => string;
+  noQuizzesAssessedYet: string;
+  openLiveScan: string;
+  colAverage: string;
+  classAccuracy: string;
+  ofCorrect: (correct: number, total: number) => string;
+  studentsRecorded: string;
+  uniqueCardsScanned: string;
+  totalScans: string;
+  savedInBrowser: string;
+  questionsMetric: string;
+  mcqItems: string;
+  reviewRecommended: (count: number) => string;
+  reaskBtn: (n: number) => string;
+  notScannedLine: (count: number) => string;
+  noResponsesYet: string;
+  noResponsesYetSub: string;
+  questionBreakdown: string;
+  scanLink: string;
+  noScans: string;
+  individualAccuracy: string;
+  studentsCountLabel: (count: number) => string;
+  colScore: string;
+  colAccuracy: string;
+  backupTitle: string;
+  backupSubtitle: string;
+  backupJsonBtn: string;
+  restoreJsonBtn: string;
+  resetDemoBtn: string;
+  resetConfirmText: string;
+  msgBackupDownloaded: string;
+  msgStarterRestored: string;
+  msgBackupRestored: string;
+  readyToRestore: (classes: number, quizzes: number) => string;
+  restoreNowBtn: string;
+  printReportTitle: string;
+  printReportMultiSub: string;
+  printDateLabel: string;
+  printOverallLabel: string;
+  unassignedCardName: (num: number) => string;
+
+  // Cloud Sync
+  cloudSyncBtn: string;
+  cloudSyncedShort: string;
+  cloudSyncingShort: string;
+  cloudErrorShort: string;
+  cloudPanelTitle: string;
+  cloudSignedOutDesc: string;
+  cloudSignInGoogle: string;
+  gmailSignInShort: string;
+  gmailBannerTitle: string;
+  gmailBannerDesc: string;
+  gmailDismissAria: string;
+  cloudSigningIn: string;
+  cloudSignedInDesc: string;
+  cloudUploadLocalBtn: string;
+  cloudUploadingBtn: string;
+  cloudUploadDone: (classes: number, quizzes: number, responses: number) => string;
+  cloudSignOutBtn: string;
+  cloudLocalOnlyNote: string;
+  cloudEmptyRemoteNote: string;
+  cloudFollowSessionLabel: string;
+  cloudAuthError: string;
+  cloudPopupClosed: string;
+
+  // Gamification
+  leaderboardTab: string;
+  classQuestTitle: string;
+  classLevelLabel: (lv: number) => string;
+  totalXpLabel: (xp: number) => string;
+  xpToNextLevel: (xp: number) => string;
+  topStreakLabel: string;
+  badgesUnlockedLabel: string;
+  perfectQuizzesLabel: string;
+  celebrateBtn: string;
+  podiumTitle: string;
+  xpLeaderboardTitle: string;
+  colRank: string;
+  colLevelXp: string;
+  colStreak: string;
+  colBadges: string;
+  tierStarter: string;
+  tierExplorer: string;
+  tierScholar: string;
+  tierChampion: string;
+  tierMaster: string;
+  badgeFirstScan: string;
+  badgeFirstScanDesc: string;
+  badgeSharpShooter: string;
+  badgeSharpShooterDesc: string;
+  badgeHotStreak: string;
+  badgeHotStreakDesc: string;
+  badgePerfectQuiz: string;
+  badgePerfectQuizDesc: string;
+  badgeActiveLearner: string;
+  badgeActiveLearnerDesc: string;
+  badgeXpLegend: string;
+  badgeXpLegendDesc: string;
+  gamificationEmptyTitle: string;
+  gamificationEmptySub: string;
+  xpRulesHint: string;
+  badgeShowcaseTitle: string;
+  streakSuffix: (n: number) => string;
+  greatJobBanner: (pct: number) => string;
+}
+
+const EN: Translations = {
+  navQuizzes: 'Quizzes',
+  navClasses: 'Classes',
+  navCards: 'Card Generator',
+  navCardsShort: 'Cards',
+  navReports: 'Reports',
+  navLiveScan: 'Live Scan',
+  active: 'Active',
+  cancel: 'Cancel',
+  confirm: 'Confirm',
+  create: 'Create',
+  done: 'Done',
+  reset: 'Reset',
+  exit: 'Exit',
+  previous: 'Previous',
+  next: 'Next',
+  correct: 'Correct',
+  incorrect: 'Incorrect',
+  key: 'Key',
+  card: 'Card',
+  student: 'Student',
+  classLabel: 'Class',
+  quizLabel: 'Quiz',
+  switchLangLabel: 'বাংলা',
+  switchLangAria: 'Switch language to Bengali',
+
+  offlineBanner: 'Offline mode — local scanning and reports stay available',
+  installApp: 'Install App',
+  installIOS: 'Install on iOS',
+  iosGuideTitle: 'Install CardPulse on iPhone / iPad',
+  iosStep1Pre: 'Tap the ',
+  iosStep1Bold: 'Share',
+  iosStep1Post: ' button in the Safari toolbar.',
+  iosStep2Pre: 'Scroll down and tap ',
+  iosStep2Bold: 'Add to Home Screen',
+  iosStep2Post: '.',
+  iosStep3Pre: 'Tap ',
+  iosStep3Bold: 'Add',
+  iosStep3Post: ' to launch CardPulse offline anytime.',
+  gotIt: 'Got it',
+
+  quizzesTitle: 'MCQ',
+  quizzesSubtitle: 'Author four-option questions and mark the correct answer for real-time grading overlays.',
+  generateWithAi: 'Generate with AI',
+  newQuiz: 'New Quiz',
+  quizTitleLabel: 'Quiz Title',
+  quizTitlePlaceholder: 'e.g., Fractions Quick Check',
+  notesOptionalLabel: 'Notes (optional)',
+  notesPlaceholder: 'Short exit ticket description',
+  savedQuizzes: (n) => `Saved Quizzes (${n})`,
+  noQuizzesYet: 'No quizzes yet. Click "New Quiz" to create one.',
+  questionsCount: (n) => `${n} ${n === 1 ? 'question' : 'questions'}`,
+  selectOrCreateQuiz: 'Select or create a quiz to edit its questions.',
+  optionalQuizNotesPlaceholder: 'Add optional quiz notes…',
+  present: 'Present',
+  scanQuiz: 'Scan Quiz',
+  duplicateQuiz: 'Duplicate quiz',
+  deleteQuiz: 'Delete quiz',
+  questionN: (n) => `Question ${n}`,
+  scanThis: 'Scan this',
+  questionPromptPlaceholder: 'Enter your multiple-choice question…',
+  optionPlaceholder: (opt) => `Option ${opt}`,
+  correctKeyBadge: (opt) => `${opt} · Key`,
+  addQuestion: 'Add Question',
+  modeQuizBuilder: 'Quiz Builder',
+  modeQuestionBank: 'Question Bank',
+  topicTagLabel: 'Topic tag',
+  topicTagPlaceholder: 'e.g., Photosynthesis, Fractions…',
+  searchQuizzesPlaceholder: 'Filter quizzes by title or topic…',
+  searchBankPlaceholder: 'Search questions, options, or topics…',
+  allTopicsFilter: 'All topics',
+  untaggedFilter: 'Untagged',
+  bankEmptyTitle: 'No matching questions found',
+  bankEmptySub: 'Try clearing the search query or selecting a different topic tag.',
+  bankAddToActive: 'Add to Active Quiz',
+  bankAddedNotice: 'Question added to active quiz.',
+  bankEditSource: 'Open source quiz',
+  bankCountLabel: (shown, total) => `Showing ${shown} of ${total} questions`,
+  shuffleOrderBtn: 'Shuffle Order',
+  shuffleOptionsBtn: 'Shuffle A/B/C/D',
+  shuffledOrderNotice: 'Question order shuffled — saved student responses stay linked.',
+  shuffledOptionsNotice: 'Answer options A/B/C/D shuffled and correct keys updated.',
+  confirmShuffleOptionsText: 'This quiz already has scanned responses. Shuffling A/B/C/D letters will mismatch earlier scans.',
+  shuffleNowBtn: 'Shuffle Anyway',
+
+  aiModalTitle: 'AI Quiz Generator',
+  aiModalSubtitle: 'Enter a topic or paste a paragraph from your lesson to draft ready-to-scan MCQ questions.',
+  aiTopicLabel: 'Topic or Lesson Text',
+  aiTopicPlaceholder: 'e.g., Photosynthesis process, or paste a short textbook paragraph...',
+  aiLanguageLabel: 'Output Language',
+  aiCountLabel: 'Number of Questions',
+  aiCountOption: (n) => `${n} questions`,
+  aiGradeLabel: 'Grade / Level (optional)',
+  aiGradePlaceholder: 'e.g., Grade 7, SSC, Primary',
+  aiTargetLabel: 'Where to add',
+  aiTargetNew: 'New Quiz',
+  aiTargetAppend: 'Add to Active',
+  aiGenerateBtn: 'Generate Questions',
+  aiGenerating: 'Generating…',
+  aiErrorGeneric: 'Could not generate quiz questions.',
+  aiErrorNetwork: 'Network error. Please check the server and try again.',
+
+  classesTitle: 'Classes & Rosters',
+  classesSubtitle: 'Assign student names to unique printable card numbers (1–60). Changes save automatically to this browser.',
+  newClass: 'New Class',
+  classNameLabel: 'Class Name',
+  classNamePlaceholder: 'e.g., Grade 8 Math — Period 4',
+  subjectOptionalLabel: 'Subject (optional)',
+  subjectPlaceholder: 'e.g., Algebra',
+  yourClasses: (n) => `Your Classes (${n})`,
+  noClassesYet: 'No classes yet. Click "New Class" to create your first roster.',
+  cardsRatio: (c, t) => `${c} / ${t} cards`,
+  selectOrCreateClass: 'Select or create a class to manage its student roster.',
+  addSubjectPlaceholder: 'Add subject or grade level…',
+  importCsv: 'Import CSV',
+  exportCsv: 'Export CSV',
+  printCards: 'Print Cards',
+  addStudentLabel: 'Add Student',
+  studentNamePlaceholder: 'Student full name',
+  cardNumberLabel: 'Card #',
+  fullCards: 'Full (60/60)',
+  addBtn: 'Add',
+  bulkBtn: 'Bulk',
+  bulkHelper: 'Paste student names (one per line — auto-assigns next available Card #)',
+  importNamesBtn: 'Import Names',
+  colCardHash: 'Card #',
+  colStudentName: 'Student Name',
+  colRemove: 'Remove',
+  noStudentsYet: 'No students assigned yet. Add a student above or use Bulk import.',
+  errAllCardsUsed: 'All 60 cards are currently assigned in this class.',
+  errBulkLimit: (n) => `Imported ${n} students (maximum 60 cards per class reached).`,
+  msgAddedStudents: (n) => `Added ${n} ${n === 1 ? 'student' : 'students'} to roster.`,
+  errCsvEmpty: 'No student rows found in that CSV file.',
+  msgCsvComplete: (added, updated) => {
+    const parts: string[] = [];
+    if (added > 0) parts.push(`added ${added}`);
+    if (updated > 0) parts.push(`updated ${updated}`);
+    return `CSV import complete: ${parts.join(', ') || 'no changes'}.`;
+  },
+  errCsvSkipped: (s) => `${s} row(s) skipped because the 60-card limit was reached.`,
+  rosterSearchPlaceholder: 'Search student or card #…',
+  rosterNoMatch: 'No student matches your search.',
+  cardsRemainingLabel: (r) => `${r} cards free`,
+
+  cardGenTitle: 'Printable Card Generator',
+  cardGenSubtitle: (c, p) => `Unique 4×4 error-corrected markers for cards 1–60 · ${c} cards across ${p} A4 ${p === 1 ? 'sheet' : 'sheets'}`,
+  printA4Cards: 'Print A4 Cards',
+  cardRangeLabel: 'Card Range (1–60)',
+  to: 'to',
+  presetActiveClass: 'Active Class',
+  presetAll60: 'All 60',
+  a4LayoutLabel: 'A4 Page Layout',
+  twoPerPage: '2 per page',
+  fourPerPage: '4 per page',
+  showStudentNames: 'Show student names',
+  cutGuides: 'Cut guides',
+  printingTip: 'Printing tip: Use matte cardstock or plain paper (avoid glossy laminating pouches) so classroom ceiling lights do not create glare on the black squares. Click any card below to inspect rotation or download its PNG.',
+  sheetHeader: (s, t) => `A4 Sheet ${s} of ${t}`,
+  inspect: 'Inspect',
+  unassignedCard: 'Unassigned card',
+  answerPointingUp: 'Answer pointing UP:',
+  topEdgeFacing: (opt) => `Top edge facing camera: ${opt}`,
+  previewHoldUp: 'Preview student holding answer UP:',
+  downloadPng: 'Download PNG',
+  jumpToSheetLabel: 'Sheets:',
+
+  noClassesOption: 'No classes',
+  noQuizzesOption: 'No quizzes',
+  revealAnswer: 'Reveal Answer',
+  answerRevealed: 'Answer Revealed',
+  reportBtn: 'Report',
+  modeCamera: 'Live Camera',
+  modeSimulator: 'Test Simulator',
+  modePhoto: 'Scan Photo',
+  inFrame: 'In frame:',
+  camRear: 'Rear',
+  camFront: 'Front',
+  shuffleCards: 'Shuffle Cards',
+  requestingCamera: 'Requesting camera access…',
+  requestingCameraSub: 'Point your rear camera at printed student cards so the black square borders are clearly visible.',
+  cameraUnavailable: 'Camera Unavailable',
+  cameraErrUnsupported: 'Camera access is not supported in this browser. Try Test Simulator or Upload Photo.',
+  cameraErrDenied: 'Camera permission was denied. Allow camera access or switch to Test Simulator to try real-time card detection.',
+  cameraErrGeneric: 'Could not start camera. Make sure no other app is using it, or try Test Simulator.',
+  trySimulator: 'Try Test Simulator',
+  uploadPhoto: 'Upload Card Photo',
+  photoPromptTitle: 'Scan a photo of student cards',
+  photoPromptSub: 'Upload a photo or snapshot showing printed cards; the detector will identify each student and their top-edge answer.',
+  chooseImage: 'Choose Image',
+  uploadAnotherPhoto: 'Upload Another Photo',
+  photoNoCards: 'No cards detected in this photo. Ensure cards face the camera with good lighting.',
+  photoDetected: (n) => `Detected and recorded ${n} ${n === 1 ? 'card' : 'cards'} from photo.`,
+  recordedToast: (label) => `Recorded: ${label}`,
+  zoomLabel: 'Zoom',
+  flashlight: 'Flashlight',
+  flashOn: 'Flash ON',
+  allScannedBanner: (n) => `All ${n} students scanned for this question.`,
+  missingLabel: (n) => `Missing (${n}):`,
+  moreCount: (n) => `+${n} more`,
+  showAll: 'Show all',
+  showLess: 'Show less',
+  simBenchNote: 'Live computer vision test bench: these virtual paper cards are decoded every frame by the real camera scanner engine. Click a student to rotate their card 90°.',
+  questionOf: (cur, tot) => `Question ${cur} of ${tot}`,
+  untitledQuestion: 'Untitled question',
+  selectQuizWithQuestion: 'Select a quiz with at least one question above to record responses.',
+  liveResponsesTitle: 'Live Responses',
+  scannedCountLine: (s, t) => `${s} / ${t} scanned`,
+  pctCorrect: (p) => `${p}% correct`,
+  classChecklistTitle: 'Class Checklist',
+  tapToEdit: 'Tap student to edit',
+  noStudentsInRoster: 'No students in this class roster yet.',
+  arAnswerStatus: (opt, isCorrect) => `Answer ${opt} · ${isCorrect ? 'Correct' : 'Incorrect'}`,
+
+  scannedShort: (s, t) => `${s} / ${t} scanned`,
+  timesUp: "Time's up — lock in your cards!",
+  correctAnswerLabel: (opt) => `${opt} · Correct Answer`,
+  votesCount: (n) => `${n} votes`,
+  cardsReceivedNote: (s, t) => `Cards received (${s} / ${t}) — answers stay hidden until revealed`,
+  cardsStripBtn: 'Cards Strip',
+  revealGraphBtn: 'Reveal Graph',
+  hideGraphBtn: 'Hide Graph',
+  shortcutHint: 'Keys: ← → Prev/Next · Space Timer · G Graph · R Reveal · Esc Exit',
+
+  reportsTitle: 'Scoreboard & Reports',
+  reportsSubtitle: 'Review weak questions, track student accuracy across quizzes, and export CSV or PDF reports.',
+  printPdf: 'Print PDF',
+  clearData: 'Clear Data',
+  clearResultsConfirm: 'Clear results?',
+  singleQuiz: 'Single Quiz',
+  multiQuizProgress: 'Multi-Quiz Progress',
+  progressTitle: 'Student Progress Across Quizzes',
+  progressSubtitle: (n, cls) => `${n} assessed ${n === 1 ? 'quiz' : 'quizzes'} in ${cls}`,
+  noQuizzesAssessedYet: 'No quizzes have recorded responses for this class yet.',
+  openLiveScan: 'Open Live Scan',
+  colAverage: 'Average',
+  classAccuracy: 'Class Accuracy',
+  ofCorrect: (c, t) => `${c} of ${t} correct`,
+  studentsRecorded: 'Students Recorded',
+  uniqueCardsScanned: 'Unique cards scanned',
+  totalScans: 'Total Scans',
+  savedInBrowser: 'Saved in browser',
+  questionsMetric: 'Questions',
+  mcqItems: 'Multiple-choice items',
+  reviewRecommended: (n) => `Review Recommended (${n} ${n === 1 ? 'question' : 'questions'} under 60% accuracy)`,
+  reaskBtn: (n) => `Re-ask Q${n}`,
+  notScannedLine: (n) => `Not scanned in this quiz (${n}):`,
+  noResponsesYet: 'No scanned responses recorded yet for this class and quiz.',
+  noResponsesYetSub: 'Head to Live Scan to capture student cards with your camera, upload a classroom photo, or test with the built-in simulator.',
+  questionBreakdown: 'Question Breakdown',
+  scanLink: 'Scan',
+  noScans: 'No scans',
+  individualAccuracy: 'Individual Student Accuracy',
+  studentsCountLabel: (n) => `${n} students`,
+  colScore: 'Score',
+  colAccuracy: 'Accuracy',
+  backupTitle: 'Data Backup & Restore',
+  backupSubtitle: 'Download all classes, quizzes, and scan results as a single JSON file, or restore a previous backup on any browser.',
+  backupJsonBtn: 'Backup JSON',
+  restoreJsonBtn: 'Restore JSON',
+  resetDemoBtn: 'Reset Demo',
+  resetConfirmText: 'Reset to starter data?',
+  msgBackupDownloaded: 'Backup JSON downloaded.',
+  msgStarterRestored: 'Starter sample data restored.',
+  msgBackupRestored: 'Backup restored successfully.',
+  readyToRestore: (c, q) => `Ready to restore ${c} classes and ${q} quizzes. This will replace current browser data.`,
+  restoreNowBtn: 'Restore Now',
+  printReportTitle: 'CardPulse Assessment Report',
+  printReportMultiSub: 'Multi-Quiz Progress Overview',
+  printDateLabel: 'Date:',
+  printOverallLabel: 'Overall:',
+  unassignedCardName: (num) => `Unassigned Card #${num}`,
+
+  cloudSyncBtn: 'Sync',
+  cloudSyncedShort: 'Synced',
+  cloudSyncingShort: 'Syncing',
+  cloudErrorShort: 'Sync Issue',
+  cloudPanelTitle: 'Real-Time Cloud Sync',
+  cloudSignedOutDesc: 'Sign in with your Gmail / Google account on both your phone and laptop/projector to save your private dashboard and sync scanned answers live across devices.',
+  cloudSignInGoogle: 'Sign in with Gmail',
+  gmailSignInShort: 'Gmail Sign in',
+  gmailBannerTitle: 'Save & sync with your Gmail account',
+  gmailBannerDesc: 'Sign in with Google to get your own private dashboard, cloud backup, and live phone-to-projector scanning.',
+  gmailDismissAria: 'Dismiss Gmail sign-in banner',
+  cloudSigningIn: 'Signing in…',
+  cloudSignedInDesc: 'Sign in with this same Gmail / Google account on your phone and projector laptop for live multi-device sync.',
+  cloudUploadLocalBtn: 'Upload Local Data to Cloud',
+  cloudUploadingBtn: 'Uploading…',
+  cloudUploadDone: (c, q, r) => `Uploaded ${c} ${c === 1 ? 'class' : 'classes'}, ${q} ${q === 1 ? 'quiz' : 'quizzes'}, and ${r} ${r === 1 ? 'scan' : 'scans'}.`,
+  cloudSignOutBtn: 'Sign Out',
+  cloudLocalOnlyNote: 'Working locally in this browser until you sign in.',
+  cloudEmptyRemoteNote: 'Your fresh account is ready! Create your first class and quiz — everything syncs live across your devices.',
+  cloudFollowSessionLabel: 'Sync active question across devices',
+  cloudAuthError: 'Gmail / Google sign-in failed. Please try again.',
+  cloudPopupClosed: 'Sign-in window was closed before finishing.',
+
+  leaderboardTab: 'Leaderboard & Badges',
+  classQuestTitle: 'Class Level & XP Quest',
+  classLevelLabel: (lv) => `Class Level ${lv}`,
+  totalXpLabel: (xp) => `${xp} XP`,
+  xpToNextLevel: (xp) => `${xp} XP to next level`,
+  topStreakLabel: 'Top Streak',
+  badgesUnlockedLabel: 'Badges Earned',
+  perfectQuizzesLabel: 'Perfect Quizzes',
+  celebrateBtn: 'Celebrate',
+  podiumTitle: 'Top 3 Champions',
+  xpLeaderboardTitle: 'Student XP Leaderboard',
+  colRank: 'Rank',
+  colLevelXp: 'Level & XP',
+  colStreak: 'Streak',
+  colBadges: 'Badges',
+  tierStarter: 'Starter',
+  tierExplorer: 'Explorer',
+  tierScholar: 'Scholar',
+  tierChampion: 'Champion',
+  tierMaster: 'Grandmaster',
+  badgeFirstScan: 'First Step',
+  badgeFirstScanDesc: '1+ card scan recorded',
+  badgeSharpShooter: 'Sharp Shooter',
+  badgeSharpShooterDesc: '80%+ accuracy (2+ answers)',
+  badgeHotStreak: 'Hot Streak',
+  badgeHotStreakDesc: '3+ correct in a row',
+  badgePerfectQuiz: 'Perfect Score',
+  badgePerfectQuizDesc: '100% on a quiz (2+ Qs)',
+  badgeActiveLearner: 'Active Star',
+  badgeActiveLearnerDesc: '5+ total answers scanned',
+  badgeXpLegend: 'XP Legend',
+  badgeXpLegendDesc: '200+ total XP earned',
+  gamificationEmptyTitle: 'No XP earned yet for this class',
+  gamificationEmptySub: 'Scan student cards in Live Scan or Test Simulator to unlock XP, hot streaks, achievement badges, and the 3D podium.',
+  xpRulesHint: 'XP Guide: +10 participation · +25 correct · +15 streak bonus per consecutive hit',
+  badgeShowcaseTitle: 'Achievement Badges',
+  streakSuffix: (n) => `${n}× streak`,
+  greatJobBanner: (pct) => `Awesome class score: ${pct}% correct!`,
+};
+
+const BN: Translations = {
+  navQuizzes: 'কুইজ',
+  navClasses: 'ক্লাস',
+  navCards: 'কার্ড জেনারেটর',
+  navCardsShort: 'কার্ড',
+  navReports: 'রিপোর্ট',
+  navLiveScan: 'লাইভ স্ক্যান',
+  active: 'সক্রিয়',
+  cancel: 'বাতিল',
+  confirm: 'নিশ্চিত',
+  create: 'তৈরি করুন',
+  done: 'সম্পন্ন',
+  reset: 'রিসেট',
+  exit: 'বের হন',
+  previous: 'আগেরটি',
+  next: 'পরেরটি',
+  correct: 'সঠিক',
+  incorrect: 'ভুল',
+  key: 'উত্তর',
+  card: 'কার্ড',
+  student: 'শিক্ষার্থী',
+  classLabel: 'ক্লাস',
+  quizLabel: 'কুইজ',
+  switchLangLabel: 'EN',
+  switchLangAria: 'Switch language to English',
+
+  offlineBanner: 'অফলাইন মোড — লোকাল স্ক্যানিং ও রিপোর্ট চালু আছে',
+  installApp: 'অ্যাপ ইনস্টল',
+  installIOS: 'iOS-এ ইনস্টল',
+  iosGuideTitle: 'iPhone / iPad-এ CardPulse ইনস্টল করুন',
+  iosStep1Pre: 'Safari টুলবারে ',
+  iosStep1Bold: 'Share',
+  iosStep1Post: ' বাটনে ট্যাপ করুন।',
+  iosStep2Pre: 'নিচে স্ক্রল করে ',
+  iosStep2Bold: 'Add to Home Screen',
+  iosStep2Post: '-এ ট্যাপ করুন।',
+  iosStep3Pre: 'যেকোনো সময় অফলাইনে চালাতে ',
+  iosStep3Bold: 'Add',
+  iosStep3Post: ' ট্যাপ করুন।',
+  gotIt: 'বুঝেছি',
+
+  quizzesTitle: 'MCQ',
+  quizzesSubtitle: 'চারটি অপশনসহ প্রশ্ন তৈরি করুন এবং লাইভ মূল্যায়নের জন্য সঠিক উত্তর নির্ধারণ করুন।',
+  generateWithAi: 'AI দিয়ে তৈরি',
+  newQuiz: 'নতুন কুইজ',
+  quizTitleLabel: 'কুইজের নাম',
+  quizTitlePlaceholder: 'যেমন: ভগ্নাংশ দ্রুত যাচাই',
+  notesOptionalLabel: 'নোট (ঐচ্ছিক)',
+  notesPlaceholder: 'সংক্ষিপ্ত বিবরণ লিখুন',
+  savedQuizzes: (n) => `সংরক্ষিত কুইজ (${n})`,
+  noQuizzesYet: 'এখনো কোনো কুইজ নেই। নতুন কুইজ তৈরি করতে "নতুন কুইজ" চাপুন।',
+  questionsCount: (n) => `${n}টি প্রশ্ন`,
+  selectOrCreateQuiz: 'প্রশ্ন সম্পাদনা করতে একটি কুইজ নির্বাচন করুন বা নতুন তৈরি করুন।',
+  optionalQuizNotesPlaceholder: 'ঐচ্ছিক কুইজ নোট লিখুন…',
+  present: 'প্রজেক্টর',
+  scanQuiz: 'কুইজ স্ক্যান',
+  duplicateQuiz: 'কুইজ কপি করুন',
+  deleteQuiz: 'কুইজ মুছুন',
+  questionN: (n) => `প্রশ্ন ${n}`,
+  scanThis: 'এটি স্ক্যান',
+  questionPromptPlaceholder: 'আপনার বহুনির্বাচনি প্রশ্নটি লিখুন…',
+  optionPlaceholder: (opt) => `অপশন ${opt}`,
+  correctKeyBadge: (opt) => `${opt} · সঠিক`,
+  addQuestion: 'প্রশ্ন যোগ করুন',
+  modeQuizBuilder: 'কুইজ বিল্ডার',
+  modeQuestionBank: 'প্রশ্নব্যাংক',
+  topicTagLabel: 'টপিক ট্যাগ',
+  topicTagPlaceholder: 'যেমন: সালোকসংশ্লেষণ, ভগ্নাংশ…',
+  searchQuizzesPlaceholder: 'নাম বা টপিক দিয়ে কুইজ খুঁজুন…',
+  searchBankPlaceholder: 'প্রশ্ন, অপশন বা টপিক খুঁজুন…',
+  allTopicsFilter: 'সব টপিক',
+  untaggedFilter: 'ট্যাগবিহীন',
+  bankEmptyTitle: 'মিলে এমন কোনো প্রশ্ন পাওয়া যায়নি',
+  bankEmptySub: 'অনুসন্ধান শব্দ মুছে ফেলুন বা অন্য একটি টপিক বেছে নিন।',
+  bankAddToActive: 'সক্রিয় কুইজে যোগ করুন',
+  bankAddedNotice: 'প্রশ্নটি সক্রিয় কুইজে যোগ হয়েছে।',
+  bankEditSource: 'মূল কুইজ খুলুন',
+  bankCountLabel: (shown, total) => `মোট ${total}টি প্রশ্নের মধ্যে ${shown}টি দেখানো হচ্ছে`,
+  shuffleOrderBtn: 'ক্রম এলোমেলো',
+  shuffleOptionsBtn: 'A/B/C/D এলোমেলো',
+  shuffledOrderNotice: 'প্রশ্নের ক্রম এলোমেলো করা হয়েছে — আগের সব উত্তর অক্ষত রয়েছে।',
+  shuffledOptionsNotice: 'A/B/C/D অপশনগুলো এলোমেলো করে সঠিক উত্তর আপডেট করা হয়েছে।',
+  confirmShuffleOptionsText: 'এই কুইজে ইতোমধ্যে স্ক্যান করা উত্তর আছে। অপশন এলোমেলো করলে আগের স্ক্যানের সাথে অক্ষর মিলবে না।',
+  shuffleNowBtn: 'তবুও শাফল করুন',
+
+  aiModalTitle: 'AI কুইজ জেনারেটর',
+  aiModalSubtitle: 'যেকোনো টপিক লিখুন বা পাঠ্যের অনুচ্ছেদ পেস্ট করুন — সাথে সাথে স্ক্যান-উপযোগী MCQ তৈরি হবে।',
+  aiTopicLabel: 'টপিক বা পাঠ্য অংশ',
+  aiTopicPlaceholder: 'যেমন: সালোকসংশ্লেষণ প্রক্রিয়া, অথবা পাঠ্যবইয়ের একটি অনুচ্ছেদ পেস্ট করুন...',
+  aiLanguageLabel: 'প্রশ্নের ভাষা',
+  aiCountLabel: 'প্রশ্নের সংখ্যা',
+  aiCountOption: (n) => `${n}টি প্রশ্ন`,
+  aiGradeLabel: 'শ্রেণি / স্তর (ঐচ্ছিক)',
+  aiGradePlaceholder: 'যেমন: সপ্তম শ্রেণি, এসএসসি, প্রাথমিক',
+  aiTargetLabel: 'কোথায় যোগ হবে',
+  aiTargetNew: 'নতুন কুইজ',
+  aiTargetAppend: 'সক্রিয় কুইজে যোগ',
+  aiGenerateBtn: 'প্রশ্ন তৈরি করুন',
+  aiGenerating: 'তৈরি হচ্ছে…',
+  aiErrorGeneric: 'কুইজের প্রশ্ন তৈরি করা যায়নি।',
+  aiErrorNetwork: 'নেটওয়ার্ক সমস্যা। অনুগ্রহ করে আবার চেষ্টা করুন।',
+
+  classesTitle: 'ক্লাস ও শিক্ষার্থী তালিকা',
+  classesSubtitle: 'শিক্ষার্থীদের নাম ইউনিক কার্ড নম্বরে (১–৬০) বরাদ্দ করুন। পরিবর্তনগুলো স্বয়ংক্রিয়ভাবে ব্রাউজারে সেভ হবে।',
+  newClass: 'নতুন ক্লাস',
+  classNameLabel: 'ক্লাসের নাম',
+  classNamePlaceholder: 'যেমন: অষ্টম শ্রেণি — বিজ্ঞান',
+  subjectOptionalLabel: 'বিষয় (ঐচ্ছিক)',
+  subjectPlaceholder: 'যেমন: গণিত',
+  yourClasses: (n) => `আপনার ক্লাসসমূহ (${n})`,
+  noClassesYet: 'এখনো কোনো ক্লাস নেই। প্রথম তালিকা তৈরি করতে "নতুন ক্লাস" চাপুন।',
+  cardsRatio: (c, t) => `${c} / ${t} কার্ড`,
+  selectOrCreateClass: 'শিক্ষার্থী তালিকা পরিচালনা করতে একটি ক্লাস নির্বাচন বা তৈরি করুন।',
+  addSubjectPlaceholder: 'বিষয় বা শ্রেণি লিখুন…',
+  importCsv: 'CSV ইমপোর্ট',
+  exportCsv: 'CSV এক্সপোর্ট',
+  printCards: 'কার্ড প্রিন্ট',
+  addStudentLabel: 'শিক্ষার্থী যোগ করুন',
+  studentNamePlaceholder: 'শিক্ষার্থীর পূর্ণ নাম',
+  cardNumberLabel: 'কার্ড #',
+  fullCards: 'পূর্ণ (৬০/৬০)',
+  addBtn: 'যোগ করুন',
+  bulkBtn: 'বাল্ক',
+  bulkHelper: 'প্রতি লাইনে একজন শিক্ষার্থীর নাম পেস্ট করুন — স্বয়ংক্রিয়ভাবে পরবর্তী খালি কার্ড নম্বর বসবে',
+  importNamesBtn: 'নাম ইমপোর্ট',
+  colCardHash: 'কার্ড #',
+  colStudentName: 'শিক্ষার্থীর নাম',
+  colRemove: 'মুছুন',
+  noStudentsYet: 'এখনো কোনো শিক্ষার্থী যোগ হয়নি। উপরে নাম লিখুন অথবা বাল্ক/CSV ইমপোর্ট ব্যবহার করুন।',
+  errAllCardsUsed: 'এই ক্লাসে ৬০টি কার্ডই বর্তমানে বরাদ্দ রয়েছে।',
+  errBulkLimit: (n) => `${n} জন শিক্ষার্থী ইমপোর্ট হয়েছে (সর্বোচ্চ ৬০ কার্ডের সীমা পূর্ণ)।`,
+  msgAddedStudents: (n) => `${n} জন শিক্ষার্থী তালিকায় যোগ করা হয়েছে।`,
+  errCsvEmpty: 'এই CSV ফাইলে কোনো শিক্ষার্থীর তথ্য পাওয়া যায়নি।',
+  msgCsvComplete: (added, updated) => {
+    const parts: string[] = [];
+    if (added > 0) parts.push(`যোগ ${added}`);
+    if (updated > 0) parts.push(`আপডেট ${updated}`);
+    return `CSV ইমপোর্ট সম্পন্ন: ${parts.join(', ') || 'কোনো পরিবর্তন নেই'}।`;
+  },
+  errCsvSkipped: (s) => `${s}টি সারি বাদ পড়েছে কারণ ৬০ কার্ডের সীমা পূর্ণ হয়েছে।`,
+  rosterSearchPlaceholder: 'নাম বা কার্ড # খুঁজুন…',
+  rosterNoMatch: 'খোঁজার সাথে মিলে এমন শিক্ষার্থী নেই।',
+  cardsRemainingLabel: (r) => `${r}টি কার্ড খালি`,
+
+  cardGenTitle: 'প্রিন্টযোগ্য কার্ড জেনারেটর',
+  cardGenSubtitle: (c, p) => `কার্ড ১–৬০ এর ইউনিক ৪×৪ এরর-কারেক্টেড মার্কার · ${c}টি কার্ড, ${p}টি A4 পৃষ্ঠা`,
+  printA4Cards: 'A4 কার্ড প্রিন্ট',
+  cardRangeLabel: 'কার্ড রেঞ্জ (১–৬০)',
+  to: 'থেকে',
+  presetActiveClass: 'সক্রিয় ক্লাস',
+  presetAll60: 'সব ৬০টি',
+  a4LayoutLabel: 'A4 পৃষ্ঠা লেআউট',
+  twoPerPage: 'প্রতি পৃষ্ঠায় ২টি',
+  fourPerPage: 'প্রতি পৃষ্ঠায় ৪টি',
+  showStudentNames: 'শিক্ষার্থীর নাম দেখান',
+  cutGuides: 'কাটার দাগ দেখান',
+  printingTip: 'প্রিন্ট টিপস: সাধারণ কাগজ বা ম্যাট কার্ডস্টক ব্যবহার করুন (চকচকে লেমিনেশন এড়িয়ে চলুন) যাতে লাইটের আলোতে কালো বক্সে ঝলক না পড়ে। যেকোনো কার্ডে ক্লিক করে ঘোরানো প্রিভিউ বা PNG ডাউনলোড করুন।',
+  sheetHeader: (s, t) => `A4 পৃষ্ঠা ${s} / ${t}`,
+  inspect: 'পরিদর্শন',
+  unassignedCard: 'অবরাদ্দ কার্ড',
+  answerPointingUp: 'উপরের দিকে থাকা উত্তর:',
+  topEdgeFacing: (opt) => `ক্যামেরার উপরের প্রান্ত: ${opt}`,
+  previewHoldUp: 'শিক্ষার্থী যে উত্তর উপরে ধরবে তার প্রিভিউ:',
+  downloadPng: 'PNG ডাউনলোড',
+  jumpToSheetLabel: 'পৃষ্ঠা:',
+
+  noClassesOption: 'কোনো ক্লাস নেই',
+  noQuizzesOption: 'কোনো কুইজ নেই',
+  revealAnswer: 'উত্তর প্রকাশ',
+  answerRevealed: 'উত্তর প্রকাশিত',
+  reportBtn: 'রিপোর্ট',
+  modeCamera: 'লাইভ ক্যামেরা',
+  modeSimulator: 'টেস্ট সিমুলেটর',
+  modePhoto: 'ছবি স্ক্যান',
+  inFrame: 'ফ্রেমে:',
+  camRear: 'পেছনের',
+  camFront: 'সামনের',
+  shuffleCards: 'কার্ড শাফল',
+  requestingCamera: 'ক্যামেরার অনুমতি চাওয়া হচ্ছে…',
+  requestingCameraSub: 'প্রিন্ট করা কার্ডগুলোর দিকে পেছনের ক্যামেরা ধরুন যাতে কালো বর্ডারগুলো পরিষ্কার দেখা যায়।',
+  cameraUnavailable: 'ক্যামেরা চালু করা যায়নি',
+  cameraErrUnsupported: 'এই ব্রাউজারে ক্যামেরা সাপোর্ট নেই। টেস্ট সিমুলেটর বা ছবি আপলোড ব্যবহার করুন।',
+  cameraErrDenied: 'ক্যামেরার অনুমতি দেওয়া হয়নি। অনুমতি দিন অথবা টেস্ট সিমুলেটরে রিয়েল-টাইম স্ক্যান পরীক্ষা করুন।',
+  cameraErrGeneric: 'ক্যামেরা শুরু করা যায়নি। অন্য কোনো অ্যাপ ক্যামেরা ব্যবহার করছে কিনা দেখুন বা টেস্ট সিমুলেটর চালান।',
+  trySimulator: 'টেস্ট সিমুলেটর চালান',
+  uploadPhoto: 'কার্ডের ছবি আপলোড',
+  photoPromptTitle: 'শিক্ষার্থীদের কার্ডের ছবি স্ক্যান করুন',
+  photoPromptSub: 'কার্ড দেখানো একটি ছবি আপলোড করুন; ডিটেক্টর প্রতিটি শিক্ষার্থী ও উপরের প্রান্তের উত্তর শনাক্ত করবে।',
+  chooseImage: 'ছবি নির্বাচন করুন',
+  uploadAnotherPhoto: 'আরেকটি ছবি আপলোড',
+  photoNoCards: 'এই ছবিতে কোনো কার্ড শনাক্ত হয়নি। ভালো আলোতে কার্ডগুলো সোজা ধরে ছবি তুলুন।',
+  photoDetected: (n) => `ছবি থেকে ${n}টি কার্ড শনাক্ত ও রেকর্ড করা হয়েছে।`,
+  recordedToast: (label) => `রেকর্ড হয়েছে: ${label}`,
+  zoomLabel: 'জুম',
+  flashlight: 'ফ্ল্যাশলাইট',
+  flashOn: 'ফ্ল্যাশ চালু',
+  allScannedBanner: (n) => `এই প্রশ্নে ${n} জন শিক্ষার্থীর সবার কার্ড স্ক্যান হয়েছে।`,
+  missingLabel: (n) => `বাকি (${n}):`,
+  moreCount: (n) => `+${n} জন`,
+  showAll: 'সব দেখান',
+  showLess: 'কম দেখান',
+  simBenchNote: 'লাইভ কম্পিউটার ভিশন টেস্ট বেঞ্চ: আসল ক্যামেরা স্ক্যানার ইঞ্জিন প্রতিটি ফ্রেমে এই ভার্চুয়াল কার্ডগুলো পড়ছে। কার্ড ৯০° ঘোরাতে শিক্ষার্থীর নামে ক্লিক করুন।',
+  questionOf: (cur, tot) => `প্রশ্ন ${cur} / ${tot}`,
+  untitledQuestion: 'শিরোনামহীন প্রশ্ন',
+  selectQuizWithQuestion: 'উত্তর রেকর্ড করতে উপরে অন্তত একটি প্রশ্নসহ কুইজ নির্বাচন করুন।',
+  liveResponsesTitle: 'লাইভ উত্তর',
+  scannedCountLine: (s, t) => `${s} / ${t} স্ক্যান হয়েছে`,
+  pctCorrect: (p) => `${p}% সঠিক`,
+  classChecklistTitle: 'ক্লাস চেকলিস্ট',
+  tapToEdit: 'বদলাতে ট্যাপ করুন',
+  noStudentsInRoster: 'এই ক্লাসে এখনো কোনো শিক্ষার্থী নেই।',
+  arAnswerStatus: (opt, isCorrect) => `উত্তর ${opt} · ${isCorrect ? 'সঠিক' : 'ভুল'}`,
+
+  scannedShort: (s, t) => `${s} / ${t} স্ক্যান`,
+  timesUp: 'সময় শেষ — কার্ড তুলে ধরুন!',
+  correctAnswerLabel: (opt) => `${opt} · সঠিক উত্তর`,
+  votesCount: (n) => `${n} ভোট`,
+  cardsReceivedNote: (s, t) => `কার্ড পাওয়া গেছে (${s} / ${t}) — প্রকাশ না করা পর্যন্ত উত্তর গোপন থাকবে`,
+  cardsStripBtn: 'কার্ড তালিকা',
+  revealGraphBtn: 'গ্রাফ দেখান',
+  hideGraphBtn: 'গ্রাফ লুকান',
+  shortcutHint: 'কী: ← → আগে/পরে · Space টাইমার · G গ্রাফ · R উত্তর · Esc বের হন',
+
+  reportsTitle: 'স্কোরবোর্ড ও রিপোর্ট',
+  reportsSubtitle: 'কঠিন প্রশ্নগুলো পর্যালোচনা করুন, একাধিক কুইজে অগ্রগতি দেখুন এবং CSV বা PDF রিপোর্ট এক্সপোর্ট করুন।',
+  printPdf: 'PDF প্রিন্ট',
+  clearData: 'ডেটা মুছুন',
+  clearResultsConfirm: 'ফলাফল মুছবেন?',
+  singleQuiz: 'একক কুইজ',
+  multiQuizProgress: 'একাধিক কুইজের অগ্রগতি',
+  progressTitle: 'কুইজভেদে শিক্ষার্থীর অগ্রগতি',
+  progressSubtitle: (n, cls) => `${cls}-এ মূল্যায়িত কুইজ: ${n}টি`,
+  noQuizzesAssessedYet: 'এই ক্লাসের জন্য এখনো কোনো কুইজের উত্তর রেকর্ড হয়নি।',
+  openLiveScan: 'লাইভ স্ক্যান খুলুন',
+  colAverage: 'গড়',
+  classAccuracy: 'ক্লাসের সঠিকতা',
+  ofCorrect: (c, t) => `${t}টির মধ্যে ${c}টি সঠিক`,
+  studentsRecorded: 'অংশগ্রহণকারী',
+  uniqueCardsScanned: 'ইউনিক কার্ড স্ক্যান',
+  totalScans: 'মোট স্ক্যান',
+  savedInBrowser: 'ব্রাউজারে সংরক্ষিত',
+  questionsMetric: 'প্রশ্ন সংখ্যা',
+  mcqItems: 'বহুনির্বাচনি প্রশ্ন',
+  reviewRecommended: (n) => `পুনরালোচনা প্রয়োজন (৬০%-এর নিচে ${n}টি প্রশ্ন)`,
+  reaskBtn: (n) => `পুনরায় প্রশ্ন ${n}`,
+  notScannedLine: (n) => `এই কুইজে স্ক্যান হয়নি (${n}):`,
+  noResponsesYet: 'এই ক্লাস ও কুইজের জন্য এখনো কোনো স্ক্যান করা উত্তর নেই।',
+  noResponsesYetSub: 'ক্যামেরা দিয়ে কার্ড স্ক্যান করতে, ছবি আপলোড করতে বা টেস্ট সিমুলেটর চালাতে লাইভ স্ক্যানে যান।',
+  questionBreakdown: 'প্রশ্নভিত্তিক বিশ্লেষণ',
+  scanLink: 'স্ক্যান',
+  noScans: 'স্ক্যান নেই',
+  individualAccuracy: 'ব্যক্তিগত ফলাফল',
+  studentsCountLabel: (n) => `${n} জন শিক্ষার্থী`,
+  colScore: 'স্কোর',
+  colAccuracy: 'সঠিকতা',
+  backupTitle: 'ডেটা ব্যাকআপ ও রিস্টোর',
+  backupSubtitle: 'সব ক্লাস, কুইজ ও ফলাফল একটি JSON ফাইলে ডাউনলোড করুন অথবা আগের ব্যাকআপ যেকোনো ব্রাউজারে ফিরিয়ে আনুন।',
+  backupJsonBtn: 'JSON ব্যাকআপ',
+  restoreJsonBtn: 'JSON রিস্টোর',
+  resetDemoBtn: 'ডেমো রিসেট',
+  resetConfirmText: 'শুরুর নমুনা ডেটায় ফিরবেন?',
+  msgBackupDownloaded: 'ব্যাকআপ JSON ডাউনলোড হয়েছে।',
+  msgStarterRestored: 'নমুনা ডেটা ফিরিয়ে আনা হয়েছে।',
+  msgBackupRestored: 'ব্যাকআপ সফলভাবে রিস্টোর হয়েছে।',
+  readyToRestore: (c, q) => `${c}টি ক্লাস এবং ${q}টি কুইজ রিস্টোর করতে প্রস্তুত। এটি বর্তমান ব্রাউজার ডেটা প্রতিস্থাপন করবে।`,
+  restoreNowBtn: 'এখনই রিস্টোর',
+  printReportTitle: 'CardPulse মূল্যায়ন রিপোর্ট',
+  printReportMultiSub: 'একাধিক কুইজের অগ্রগতি সারাংশ',
+  printDateLabel: 'তারিখ:',
+  printOverallLabel: 'মোট সঠিকতা:',
+  unassignedCardName: (num) => `অবরাদ্দ কার্ড #${num}`,
+
+  cloudSyncBtn: 'সিঙ্ক',
+  cloudSyncedShort: 'সিঙ্কড',
+  cloudSyncingShort: 'সিঙ্ক হচ্ছে',
+  cloudErrorShort: 'সিঙ্ক সমস্যা',
+  cloudPanelTitle: 'রিয়েল-টাইম ক্লাউড সিঙ্ক',
+  cloudSignedOutDesc: 'ফোন এবং ল্যাপটপ/প্রজেক্টরে একই Gmail / Google অ্যাকাউন্ট দিয়ে সাইন-ইন করুন — আপনার নিজস্ব ড্যাশবোর্ডে স্ক্যান করা উত্তর সাথে সাথে লাইভ দেখা যাবে।',
+  cloudSignInGoogle: 'Gmail দিয়ে সাইন-ইন',
+  gmailSignInShort: 'Gmail সাইন-ইন',
+  gmailBannerTitle: 'আপনার Gmail অ্যাকাউন্ট দিয়ে সেভ ও সিঙ্ক করুন',
+  gmailBannerDesc: 'নিজস্ব ড্যাশবোর্ড, ক্লাউড ব্যাকআপ এবং ফোন থেকে প্রজেক্টরে লাইভ স্ক্যানিংয়ের জন্য Gmail (Google) দিয়ে সাইন-ইন করুন।',
+  gmailDismissAria: 'Gmail সাইন-ইন ব্যানার বন্ধ করুন',
+  cloudSigningIn: 'সাইন-ইন হচ্ছে…',
+  cloudSignedInDesc: 'লাইভ মাল্টি-ডিভাইস সিঙ্কের জন্য আপনার ফোন এবং প্রজেক্টর ল্যাপটপে এই একই Gmail / Google অ্যাকাউন্ট ব্যবহার করুন।',
+  cloudUploadLocalBtn: 'লোকাল ডেটা ক্লাউডে আপলোড',
+  cloudUploadingBtn: 'আপলোড হচ্ছে…',
+  cloudUploadDone: (c, q, r) => `${c}টি ক্লাস, ${q}টি কুইজ এবং ${r}টি স্ক্যান ক্লাউডে আপলোড হয়েছে।`,
+  cloudSignOutBtn: 'সাইন আউট',
+  cloudLocalOnlyNote: 'সাইন-ইন না করা পর্যন্ত ডেটা কেবল এই ব্রাউজারে সেভ থাকবে।',
+  cloudEmptyRemoteNote: 'আপনার নতুন ড্যাশবোর্ড প্রস্তুত! প্রথম ক্লাস ও কুইজ তৈরি করুন—সবকিছু আপনার সব ডিভাইসে লাইভ সিঙ্ক হবে।',
+  cloudFollowSessionLabel: 'সব ডিভাইসে একই প্রশ্ন চালু রাখুন',
+  cloudAuthError: 'Gmail / Google সাইন-ইন সম্পন্ন হয়নি। অনুগ্রহ করে আবার চেষ্টা করুন।',
+  cloudPopupClosed: 'সম্পন্ন হওয়ার আগেই সাইন-ইন উইন্ডো বন্ধ করা হয়েছে।',
+
+  leaderboardTab: 'লিডারবোর্ড ও ব্যাজ',
+  classQuestTitle: 'ক্লাস লেভেল ও XP কোয়েস্ট',
+  classLevelLabel: (lv) => `ক্লাস লেভেল ${lv}`,
+  totalXpLabel: (xp) => `${xp} XP`,
+  xpToNextLevel: (xp) => `পরবর্তী লেভেলে ${xp} XP বাকি`,
+  topStreakLabel: 'সর্বোচ্চ স্ট্রিক',
+  badgesUnlockedLabel: 'অর্জিত ব্যাজ',
+  perfectQuizzesLabel: 'পারফেক্ট কুইজ',
+  celebrateBtn: 'উদযাপন করুন',
+  podiumTitle: 'শীর্ষ ৩ চ্যাম্পিয়ন',
+  xpLeaderboardTitle: 'শিক্ষার্থীদের XP লিডারবোর্ড',
+  colRank: 'র‍্যাংক',
+  colLevelXp: 'লেভেল ও XP',
+  colStreak: 'স্ট্রিক',
+  colBadges: 'ব্যাজ',
+  tierStarter: 'নতুন যাত্রী',
+  tierExplorer: 'অভিযাত্রী',
+  tierScholar: 'মেধাবী',
+  tierChampion: 'চ্যাম্পিয়ন',
+  tierMaster: 'গ্র্যান্ডমাস্টার',
+  badgeFirstScan: 'প্রথম পদক্ষেপ',
+  badgeFirstScanDesc: '১টি বা বেশি কার্ড স্ক্যান',
+  badgeSharpShooter: 'শার্প শুটার',
+  badgeSharpShooterDesc: '৮০%+ সঠিকতা (২+ উত্তর)',
+  badgeHotStreak: 'হট স্ট্রিক',
+  badgeHotStreakDesc: 'টানা ৩+ সঠিক উত্তর',
+  badgePerfectQuiz: 'পারফেক্ট স্কোর',
+  badgePerfectQuizDesc: 'যেকোনো কুইজে ১০০% (২+ প্রশ্ন)',
+  badgeActiveLearner: 'সক্রিয় তারকা',
+  badgeActiveLearnerDesc: 'মোট ৫+ উত্তর স্ক্যান',
+  badgeXpLegend: 'XP লিজেন্ড',
+  badgeXpLegendDesc: 'মোট ২০০+ XP অর্জন',
+  gamificationEmptyTitle: 'এই ক্লাসে এখনো কোনো XP জমা হয়নি',
+  gamificationEmptySub: 'XP, হট স্ট্রিক, অ্যাচিভমেন্ট ব্যাজ এবং ৩ডি পোডিয়াম আনলক করতে লাইভ স্ক্যান বা টেস্ট সিমুলেটরে কার্ড স্ক্যান করুন।',
+  xpRulesHint: 'XP নিয়ম: অংশগ্রহণ +১০ · সঠিক উত্তর +২৫ · টানা সঠিক স্ট্রিক বোনাস +১৫',
+  badgeShowcaseTitle: 'অ্যাচিভমেন্ট ব্যাজসমূহ',
+  streakSuffix: (n) => `${n}× স্ট্রিক`,
+  greatJobBanner: (pct) => `দারুণ ফলাফল! ক্লাসের ${pct}% উত্তর সঠিক হয়েছে!`,
+};
+
+const DICTIONARIES: Record<Language, Translations> = {
+  en: EN,
+  bn: BN,
+};
+
+interface LanguageContextValue {
+  lang: Language;
+  setLang: (lang: Language) => void;
+  toggleLang: () => void;
+  t: Translations;
+}
+
+const LanguageContext = createContext<LanguageContextValue | null>(null);
+
+function readInitialLanguage(): Language {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved === 'bn' || saved === 'en') return saved;
+  } catch {
+    // Ignore storage access errors
+  }
+  return 'en';
+}
+
+export function LanguageProvider({ children }: { children: ReactNode }) {
+  const [lang, setLangState] = useState<Language>(readInitialLanguage);
+
+  const setLang = useCallback((next: Language) => {
+    setLangState(next);
+    try {
+      localStorage.setItem(STORAGE_KEY, next);
+    } catch {
+      // Ignore storage access errors
+    }
+  }, []);
+
+  const toggleLang = useCallback(() => {
+    setLangState((prev) => {
+      const next: Language = prev === 'en' ? 'bn' : 'en';
+      try {
+        localStorage.setItem(STORAGE_KEY, next);
+      } catch {
+        // Ignore storage access errors
+      }
+      return next;
+    });
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
+  return (
+    <LanguageContext.Provider value={{ lang, setLang, toggleLang, t: DICTIONARIES[lang] }}>
+      {children}
+    </LanguageContext.Provider>
+  );
+}
+
+export function useLanguage(): LanguageContextValue {
+  const ctx = useContext(LanguageContext);
+  if (!ctx) {
+    throw new Error('useLanguage must be used within a LanguageProvider');
+  }
+  return ctx;
+}

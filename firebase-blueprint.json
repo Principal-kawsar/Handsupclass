@@ -1,0 +1,226 @@
+{
+  "entities": {
+    "SessionState": {
+      "title": "SessionState",
+      "description": "Synchronized active class, quiz, and question index for a teacher across scanning phone and projector laptop.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning teacher.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "activeClassId": {
+          "type": "string",
+          "description": "Currently selected class roster ID.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]*$"
+        },
+        "activeQuizId": {
+          "type": "string",
+          "description": "Currently selected quiz ID.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]*$"
+        },
+        "activeQuestionIndex": {
+          "type": "integer",
+          "description": "Zero-based index of the currently active question."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the session metadata document was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last session sync update."
+        }
+      },
+      "required": ["ownerId", "activeQuestionIndex", "createdAt", "updatedAt"]
+    },
+    "ClassRoster": {
+      "title": "ClassRoster",
+      "description": "A classroom roster mapping up to 60 students to unique printable card numbers (1-60).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning teacher.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of the class roster.",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "subject": {
+          "type": "string",
+          "description": "Optional subject or grade level label.",
+          "maxLength": 160
+        },
+        "students": {
+          "type": "array",
+          "description": "Bounded list of up to 60 student card assignments."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the class was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the class was last updated."
+        }
+      },
+      "required": ["ownerId", "name", "students", "createdAt", "updatedAt"]
+    },
+    "Quiz": {
+      "title": "Quiz",
+      "description": "A multiple-choice quiz containing up to 100 four-option (A/B/C/D) questions.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning teacher.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the quiz.",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "description": {
+          "type": "string",
+          "description": "Optional quiz notes or description.",
+          "maxLength": 600
+        },
+        "topic": {
+          "type": "string",
+          "description": "Optional topic tag for filtering and Question Bank organization.",
+          "maxLength": 120
+        },
+        "questions": {
+          "type": "array",
+          "description": "Bounded list of up to 100 multiple-choice question objects."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the quiz was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the quiz was last updated."
+        }
+      },
+      "required": ["ownerId", "title", "questions", "createdAt", "updatedAt"]
+    },
+    "ResponseRecord": {
+      "title": "ResponseRecord",
+      "description": "A single student card scan answer for a specific quiz, class, question, and card number.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning teacher.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "quizId": {
+          "type": "string",
+          "description": "Parent quiz document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "classId": {
+          "type": "string",
+          "description": "Parent class roster document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "questionId": {
+          "type": "string",
+          "description": "Question ID within the quiz.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "cardNumber": {
+          "type": "integer",
+          "description": "Printed marker card number from 1 to 60."
+        },
+        "answer": {
+          "type": "string",
+          "description": "Scanned or manually recorded multiple-choice option.",
+          "enum": ["A", "B", "C", "D"]
+        },
+        "source": {
+          "type": "string",
+          "description": "Input source that captured this response.",
+          "enum": ["camera", "manual", "photo", "simulator"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the response was first recorded."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the response was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "quizId",
+        "classId",
+        "questionId",
+        "cardNumber",
+        "answer",
+        "source",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/meta/{docId}": {
+      "schema": {
+        "$ref": "#/entities/SessionState"
+      },
+      "description": "Per-teacher live session state (active class, quiz, and question index) synced across phone and projector devices."
+    },
+    "/users/{userId}/classes/{classId}": {
+      "schema": {
+        "$ref": "#/entities/ClassRoster"
+      },
+      "description": "Private classroom rosters belonging strictly to the authenticated teacher."
+    },
+    "/users/{userId}/quizzes/{quizId}": {
+      "schema": {
+        "$ref": "#/entities/Quiz"
+      },
+      "description": "Private multiple-choice quizzes belonging strictly to the authenticated teacher."
+    },
+    "/users/{userId}/responses/{responseId}": {
+      "schema": {
+        "$ref": "#/entities/ResponseRecord"
+      },
+      "description": "Individual scanned student card responses referencing existing class and quiz documents owned by the same teacher."
+    }
+  }
+}

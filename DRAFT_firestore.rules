@@ -1,0 +1,220 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Shared hardened helper primitives
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOptionalId(data, field) {
+      return !(field in data) || (
+        data[field] is string &&
+        data[field].size() <= 128 &&
+        data[field].matches('^[a-zA-Z0-9_\\-]*$')
+      );
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    // Entity validation blueprints (never call existing() or diff() inside helpers)
+    function isValidSessionState(data, userId) {
+      return data.keys().hasAll(['ownerId', 'activeQuestionIndex', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'activeClassId', 'activeQuizId', 'activeQuestionIndex', 'createdAt', 'updatedAt'])
+        && data.ownerId is string
+        && data.ownerId.size() <= 128
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && isOptionalId(data, 'activeClassId')
+        && isOptionalId(data, 'activeQuizId')
+        && data.activeQuestionIndex is int
+        && data.activeQuestionIndex >= 0
+        && data.activeQuestionIndex <= 200
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidClassRoster(data, userId) {
+      return data.keys().hasAll(['ownerId', 'name', 'students', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'name', 'subject', 'students', 'createdAt', 'updatedAt'])
+        && data.ownerId is string
+        && data.ownerId.size() <= 128
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 160
+        && isOptionalString(data, 'subject', 160)
+        && data.students is list
+        && data.students.size() <= 60
+        && (data.students.size() == 0 || data.students[0] is map)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidQuiz(data, userId) {
+      return data.keys().hasAll(['ownerId', 'title', 'questions', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'title', 'description', 'topic', 'questions', 'createdAt', 'updatedAt'])
+        && data.ownerId is string
+        && data.ownerId.size() <= 128
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 200
+        && isOptionalString(data, 'description', 600)
+        && isOptionalString(data, 'topic', 120)
+        && data.questions is list
+        && data.questions.size() <= 100
+        && (data.questions.size() == 0 || data.questions[0] is map)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidResponseRecord(data, userId) {
+      return data.keys().hasAll(['ownerId', 'quizId', 'classId', 'questionId', 'cardNumber', 'answer', 'source', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'quizId', 'classId', 'questionId', 'cardNumber', 'answer', 'source', 'createdAt', 'updatedAt'])
+        && data.ownerId is string
+        && data.ownerId.size() <= 128
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && isValidId(data.quizId)
+        && isValidId(data.classId)
+        && isValidId(data.questionId)
+        && data.cardNumber is int
+        && data.cardNumber >= 1
+        && data.cardNumber <= 60
+        && data.answer is string
+        && data.answer.size() == 1
+        && data.answer in ['A', 'B', 'C', 'D']
+        && data.source is string
+        && data.source.size() <= 20
+        && data.source in ['camera', 'manual', 'photo', 'simulator']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Teacher-private namespace: /users/{userId}/...
+    match /users/{userId}/meta/{docId} {
+      allow get: if isOwner(userId) && isValidId(docId);
+      allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(docId)
+        && docId == 'session'
+        && isValidSessionState(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(docId)
+        && docId == 'session'
+        && isValidSessionState(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['activeClassId', 'activeQuizId', 'activeQuestionIndex', 'updatedAt']);
+
+      allow delete: if isVerifiedOwner(userId) && isValidId(docId);
+    }
+
+    match /users/{userId}/classes/{classId} {
+      allow get: if isOwner(userId) && isValidId(classId);
+      allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(classId)
+        && isValidClassRoster(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(classId)
+        && isValidClassRoster(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'subject', 'students', 'updatedAt']);
+
+      allow delete: if isVerifiedOwner(userId) && isValidId(classId);
+    }
+
+    match /users/{userId}/quizzes/{quizId} {
+      allow get: if isOwner(userId) && isValidId(quizId);
+      allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(quizId)
+        && isValidQuiz(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(quizId)
+        && isValidQuiz(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'topic', 'questions', 'updatedAt']);
+
+      allow delete: if isVerifiedOwner(userId) && isValidId(quizId);
+    }
+
+    match /users/{userId}/responses/{responseId} {
+      allow get: if isOwner(userId) && isValidId(responseId);
+      allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(responseId)
+        && isValidResponseRecord(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/users/$(userId)/quizzes/$(incoming().quizId))
+        && existsAfter(/databases/$(database)/documents/users/$(userId)/classes/$(incoming().classId));
+
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(responseId)
+        && isValidResponseRecord(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().quizId == existing().quizId
+        && incoming().classId == existing().classId
+        && incoming().questionId == existing().questionId
+        && incoming().cardNumber == existing().cardNumber
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['answer', 'source', 'updatedAt']);
+
+      allow delete: if isVerifiedOwner(userId) && isValidId(responseId);
+    }
+  }
+}
