@@ -75,10 +75,14 @@ export interface Translations {
   modeQuestionBank: string;
   topicTagLabel: string;
   topicTagPlaceholder: string;
+  classTagLabel: string;
+  classTagPlaceholder: string;
   searchQuizzesPlaceholder: string;
   searchBankPlaceholder: string;
   allTopicsFilter: string;
   untaggedFilter: string;
+  allClassesFilter: string;
+  noClassTagFilter: string;
   bankEmptyTitle: string;
   bankEmptySub: string;
   bankAddToActive: string;
@@ -343,6 +347,22 @@ export interface Translations {
   badgeShowcaseTitle: string;
   streakSuffix: (n: number) => string;
   greatJobBanner: (pct: number) => string;
+
+  // Theme & Welcome Onboarding
+  themeToDark: string;
+  themeToLight: string;
+  welcomeTitle: string;
+  welcomeSubtitle: string;
+  welcomeStep1Title: string;
+  welcomeStep1Desc: string;
+  welcomeStep1Btn: string;
+  welcomeStep2Title: string;
+  welcomeStep2Desc: string;
+  welcomeStep2Btn: string;
+  welcomeStep3Title: string;
+  welcomeStep3Desc: string;
+  welcomeStep3Btn: string;
+  welcomeLoadSample: string;
 }
 
 const EN: Translations = {
@@ -374,7 +394,7 @@ const EN: Translations = {
   offlineBanner: 'Offline mode — local scanning and reports stay available',
   installApp: 'Install App',
   installIOS: 'Install on iOS',
-  iosGuideTitle: 'Install CardPulse on iPhone / iPad',
+  iosGuideTitle: 'Install Handsupclass on iPhone / iPad',
   iosStep1Pre: 'Tap the ',
   iosStep1Bold: 'Share',
   iosStep1Post: ' button in the Safari toolbar.',
@@ -383,7 +403,7 @@ const EN: Translations = {
   iosStep2Post: '.',
   iosStep3Pre: 'Tap ',
   iosStep3Bold: 'Add',
-  iosStep3Post: ' to launch CardPulse offline anytime.',
+  iosStep3Post: ' to launch Handsupclass offline anytime.',
   gotIt: 'Got it',
 
   quizzesTitle: 'MCQ',
@@ -413,10 +433,14 @@ const EN: Translations = {
   modeQuestionBank: 'Question Bank',
   topicTagLabel: 'Topic tag',
   topicTagPlaceholder: 'e.g., Photosynthesis, Fractions…',
-  searchQuizzesPlaceholder: 'Filter quizzes by title or topic…',
-  searchBankPlaceholder: 'Search questions, options, or topics…',
+  classTagLabel: 'Class tag',
+  classTagPlaceholder: 'e.g., Grade 7 Science',
+  searchQuizzesPlaceholder: 'Filter quizzes by title, class, or topic…',
+  searchBankPlaceholder: 'Search questions, class, or topic…',
   allTopicsFilter: 'All topics',
   untaggedFilter: 'Untagged',
+  allClassesFilter: 'All classes',
+  noClassTagFilter: 'No class tag',
   bankEmptyTitle: 'No matching questions found',
   bankEmptySub: 'Try clearing the search query or selecting a different topic tag.',
   bankAddToActive: 'Add to Active Quiz',
@@ -611,7 +635,7 @@ const EN: Translations = {
   msgBackupRestored: 'Backup restored successfully.',
   readyToRestore: (c, q) => `Ready to restore ${c} classes and ${q} quizzes. This will replace current browser data.`,
   restoreNowBtn: 'Restore Now',
-  printReportTitle: 'CardPulse Assessment Report',
+  printReportTitle: 'Handsupclass Assessment Report',
   printReportMultiSub: 'Multi-Quiz Progress Overview',
   printDateLabel: 'Date:',
   printOverallLabel: 'Overall:',
@@ -678,6 +702,21 @@ const EN: Translations = {
   badgeShowcaseTitle: 'Achievement Badges',
   streakSuffix: (n) => `${n}× streak`,
   greatJobBanner: (pct) => `Awesome class score: ${pct}% correct!`,
+
+  themeToDark: 'Switch to dark glass mode',
+  themeToLight: 'Switch to light glass mode',
+  welcomeTitle: 'Welcome to Handsupclass',
+  welcomeSubtitle: 'Get your classroom running in three simple steps — scan up to 60 student cards live from your phone.',
+  welcomeStep1Title: '01. Create your class',
+  welcomeStep1Desc: 'Add student names and assign unique card numbers from 1 to 60.',
+  welcomeStep1Btn: 'Go to Classes',
+  welcomeStep2Title: '02. Print marker cards',
+  welcomeStep2Desc: 'Download crisp A4 printable cards (2 or 4 per page) with cut guides.',
+  welcomeStep2Btn: 'Open Card Generator',
+  welcomeStep3Title: '03. Launch an MCQ quiz',
+  welcomeStep3Desc: 'Build a question set, show it on a projector, and scan answers live.',
+  welcomeStep3Btn: 'Try Live Scan',
+  welcomeLoadSample: 'Load sample class & quiz',
 };
 
 const BN: Translations = {
@@ -709,7 +748,7 @@ const BN: Translations = {
   offlineBanner: 'অফলাইন মোড — লোকাল স্ক্যানিং ও রিপোর্ট চালু আছে',
   installApp: 'অ্যাপ ইনস্টল',
   installIOS: 'iOS-এ ইনস্টল',
-  iosGuideTitle: 'iPhone / iPad-এ CardPulse ইনস্টল করুন',
+  iosGuideTitle: 'iPhone / iPad-এ Handsupclass ইনস্টল করুন',
   iosStep1Pre: 'Safari টুলবারে ',
   iosStep1Bold: 'Share',
   iosStep1Post: ' বাটনে ট্যাপ করুন।',
@@ -748,10 +787,14 @@ const BN: Translations = {
   modeQuestionBank: 'প্রশ্নব্যাংক',
   topicTagLabel: 'টপিক ট্যাগ',
   topicTagPlaceholder: 'যেমন: সালোকসংশ্লেষণ, ভগ্নাংশ…',
-  searchQuizzesPlaceholder: 'নাম বা টপিক দিয়ে কুইজ খুঁজুন…',
-  searchBankPlaceholder: 'প্রশ্ন, অপশন বা টপিক খুঁজুন…',
+  classTagLabel: 'ক্লাস ট্যাগ',
+  classTagPlaceholder: 'যেমন: সপ্তম শ্রেণি বিজ্ঞান',
+  searchQuizzesPlaceholder: 'নাম, ক্লাস বা টপিক দিয়ে খুঁজুন…',
+  searchBankPlaceholder: 'প্রশ্ন, ক্লাস বা টপিক খুঁজুন…',
   allTopicsFilter: 'সব টপিক',
   untaggedFilter: 'ট্যাগবিহীন',
+  allClassesFilter: 'সব ক্লাস',
+  noClassTagFilter: 'ক্লাসবিহীন',
   bankEmptyTitle: 'মিলে এমন কোনো প্রশ্ন পাওয়া যায়নি',
   bankEmptySub: 'অনুসন্ধান শব্দ মুছে ফেলুন বা অন্য একটি টপিক বেছে নিন।',
   bankAddToActive: 'সক্রিয় কুইজে যোগ করুন',
@@ -946,7 +989,7 @@ const BN: Translations = {
   msgBackupRestored: 'ব্যাকআপ সফলভাবে রিস্টোর হয়েছে।',
   readyToRestore: (c, q) => `${c}টি ক্লাস এবং ${q}টি কুইজ রিস্টোর করতে প্রস্তুত। এটি বর্তমান ব্রাউজার ডেটা প্রতিস্থাপন করবে।`,
   restoreNowBtn: 'এখনই রিস্টোর',
-  printReportTitle: 'CardPulse মূল্যায়ন রিপোর্ট',
+  printReportTitle: 'Handsupclass মূল্যায়ন রিপোর্ট',
   printReportMultiSub: 'একাধিক কুইজের অগ্রগতি সারাংশ',
   printDateLabel: 'তারিখ:',
   printOverallLabel: 'মোট সঠিকতা:',
@@ -1013,6 +1056,21 @@ const BN: Translations = {
   badgeShowcaseTitle: 'অ্যাচিভমেন্ট ব্যাজসমূহ',
   streakSuffix: (n) => `${n}× স্ট্রিক`,
   greatJobBanner: (pct) => `দারুণ ফলাফল! ক্লাসের ${pct}% উত্তর সঠিক হয়েছে!`,
+
+  themeToDark: 'ডার্ক গ্লাস মোড চালু করুন',
+  themeToLight: 'লাইট গ্লাস মোড চালু করুন',
+  welcomeTitle: 'Handsupclass-এ স্বাগতম',
+  welcomeSubtitle: 'মাত্র তিনটি সহজ ধাপে আপনার স্মার্ট ক্লাসরুম শুরু করুন — ফোন দিয়ে ১ থেকে ৬০টি পর্যন্ত কার্ড লাইভ স্ক্যান করুন।',
+  welcomeStep1Title: '০১. ক্লাস তৈরি করুন',
+  welcomeStep1Desc: 'শিক্ষার্থীদের নাম যোগ করুন এবং ১ থেকে ৬০ পর্যন্ত কার্ড নম্বর বরাদ্দ করুন।',
+  welcomeStep1Btn: 'ক্লাসে যান',
+  welcomeStep2Title: '০২. কার্ড প্রিন্ট করুন',
+  welcomeStep2Desc: 'কাটিং গাইডসহ পরিষ্কার A4 সাইজের কার্ড (পৃষ্ঠায় ২টি বা ৪টি) প্রিন্ট করুন।',
+  welcomeStep2Btn: 'কার্ড জেনারেটর খুলুন',
+  welcomeStep3Title: '০৩. MCQ কুইজ শুরু করুন',
+  welcomeStep3Desc: 'প্রশ্ন তৈরি করুন, প্রজেক্টরে দেখান এবং লাইভ ক্যামেরায় উত্তর স্ক্যান করুন।',
+  welcomeStep3Btn: 'লাইভ স্ক্যান দেখুন',
+  welcomeLoadSample: 'নমুনা ক্লাস ও কুইজ লোড করুন',
 };
 
 const DICTIONARIES: Record<Language, Translations> = {

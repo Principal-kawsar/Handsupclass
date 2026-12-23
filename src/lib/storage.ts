@@ -78,6 +78,7 @@ function createInitialState(): AppState {
     title: 'Cellular Energy & Photosynthesis Check',
     description: 'Quick 4-question formative check before lab review.',
     topic: 'Biology',
+    classTag: 'Grade 7 Science — Period 2',
     questions: [
       {
         id: 'q_1',

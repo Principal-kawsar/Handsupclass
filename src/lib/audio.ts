@@ -125,3 +125,27 @@ export function playCelebrationChime(): void {
   }
 }
 
+export function playRevealPop(): void {
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    const notes = [587.33, 880];
+    notes.forEach((freq, idx) => {
+      const start = now + idx * 0.065;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.075, start);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.22);
+      osc.start(start);
+      osc.stop(start + 0.24);
+    });
+  } catch {
+    // Ignore
+  }
+}
+

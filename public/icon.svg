@@ -1,14 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <rect width="512" height="512" rx="96" fill="#0f172a"/>
-  <rect x="86" y="86" width="340" height="340" rx="28" fill="#ffffff"/>
-  <rect x="116" y="116" width="280" height="280" fill="#0f172a"/>
-  <rect x="163" y="163" width="186" height="186" fill="#ffffff"/>
-  <rect x="163" y="163" width="47" height="47" fill="#0f172a"/>
-  <rect x="256" y="163" width="47" height="47" fill="#0f172a"/>
-  <rect x="210" y="210" width="47" height="47" fill="#0284c7"/>
-  <rect x="302" y="210" width="47" height="47" fill="#0f172a"/>
-  <rect x="163" y="256" width="47" height="47" fill="#0f172a"/>
-  <rect x="256" y="256" width="47" height="47" fill="#0f172a"/>
-  <rect x="210" y="302" width="47" height="47" fill="#0f172a"/>
-  <rect x="302" y="302" width="47" height="47" fill="#0284c7"/>
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4f46e5"/>
+      <stop offset="52%" stop-color="#0ea5e9"/>
+      <stop offset="100%" stop-color="#d946ef"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <path d="M112 0 H400 A112 112 0 0 1 512 112 V200 C370 250 142 250 0 200 V112 A112 112 0 0 1 112 0 Z" fill="url(#gloss)"/>
+  <rect x="86" y="72" width="340" height="340" rx="68" fill="none" stroke="#ffffff" stroke-width="22" stroke-opacity="0.36"/>
+  <g transform="translate(36 42) scale(13.75)">
+    <path
+      d="M11 16.5V10.5C11 9.67 11.67 9 12.5 9C13.33 9 14 9.67 14 10.5V14.5M14 14.5V8.5C14 7.67 14.67 7 15.5 7C16.33 7 17 7.67 17 8.5V14.5M17 14.5V9.5C17 8.67 17.67 8 18.5 8C19.33 8 20 8.67 20 9.5V15.5M20 15.5V11.5C20 10.67 20.67 10 21.5 10C22.33 10 23 10.67 23 11.5V18.2C23 22.07 19.87 25.2 16 25.2C13.35 25.2 10.97 23.7 9.81 21.33L7.85 17.34C7.48 16.59 7.79 15.68 8.54 15.31C9.29 14.94 10.2 15.25 10.57 16L11 16.85"
+      fill="none"
+      stroke="#ffffff"
+      stroke-width="2.15"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+  </g>
 </svg>

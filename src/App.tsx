@@ -6,8 +6,10 @@ import {
   BookOpen,
   Languages,
   LayoutGrid,
+  Moon,
   Loader2,
   ScanLine,
+  Sun,
   Users,
   X,
 } from 'lucide-react';
@@ -56,8 +58,11 @@ import { PresentModeView } from './components/PresentModeView';
 import { OfflineBanner } from './components/OfflineBanner';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { CloudSyncControl, GoogleMark, type SyncStatus } from './components/CloudSyncControl';
+import { HandsupLogo } from './components/HandsupLogo';
+import { WelcomeOnboardingCard } from './components/WelcomeOnboardingCard';
 
 const FOLLOW_SESSION_KEY = 'cardpulse_follow_session_v1';
+const THEME_KEY = 'handsupclass_theme_v1';
 
 export default function App() {
   const { t, toggleLang } = useLanguage();
@@ -78,6 +83,26 @@ export default function App() {
       return true;
     }
   });
+  const [isDark, setIsDark] = useState<boolean>(() => {
+    try {
+      return window.localStorage.getItem(THEME_KEY) === 'dark';
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', isDark);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute('content', isDark ? '#0f172a' : '#4f46e5');
+    }
+    try {
+      window.localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+    } catch {
+      // Ignore storage errors
+    }
+  }, [isDark]);
   const [gmailBannerDismissed, setGmailBannerDismissed] = useState(false);
   const [gmailSigningIn, setGmailSigningIn] = useState(false);
   const [gmailBannerError, setGmailBannerError] = useState<string | null>(null);
@@ -438,12 +463,13 @@ export default function App() {
   }
 
   // Quiz handlers
-  function handleCreateQuiz(title: string, description: string) {
+  function handleCreateQuiz(title: string, description: string, classTag?: string) {
     const now = new Date().toISOString();
     const newQuiz: Quiz = {
       id: uid('quiz'),
       title,
       description: description || undefined,
+      classTag: classTag?.trim() || undefined,
       questions: [
         {
           id: uid('q'),
@@ -480,6 +506,7 @@ export default function App() {
       title: payload.title,
       description: payload.description || undefined,
       topic: payload.topic || undefined,
+      classTag: payload.classTag?.trim() || undefined,
       questions: payload.questions.map((q) => ({
         id: uid('q'),
         prompt: q.prompt,
@@ -761,7 +788,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col text-slate-900 relative">
+    <div className="min-h-screen flex flex-col text-slate-900 dark:text-slate-100 relative">
       {/* Vibrant Ambient 3D Aurora Backdrop */}
       <div className="aurora-canvas no-print" aria-hidden="true">
         <div className="aurora-orb aurora-orb-1" />
@@ -771,8 +798,8 @@ export default function App() {
       </div>
 
       {/* Top Navigation Bar — clean 3-zone 3D glass contract */}
-      <header className="no-print sticky top-0 z-30 glass-surface-strong border-b border-white/80 h-14 md:h-16 shadow-[0_6px_28px_-14px_rgba(79,70,229,0.28)]">
-        <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-4 sm:gap-8">
+      <header className="no-print sticky top-0 z-30 glass-surface-strong border-b border-white/80 dark:border-white/10 h-14 md:h-16 shadow-[0_6px_28px_-14px_rgba(79,70,229,0.28)] dark:shadow-[0_8px_30px_-14px_rgba(2,6,23,0.75)]">
+        <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-3 sm:gap-8">
           {/* Zone 1: Brand icon orb + wordmark */}
           <button
             type="button"
@@ -780,17 +807,17 @@ export default function App() {
             className="inline-flex items-center gap-2.5 group whitespace-nowrap shrink-0 cursor-pointer"
           >
             <span className="icon-orb-3d w-8 h-8 md:w-9 md:h-9 rounded-xl bg-gradient-to-br from-indigo-600 via-sky-500 to-fuchsia-500 flex items-center justify-center text-white transition-transform duration-200 group-hover:scale-105">
-              <ScanLine className="w-4 h-4 md:w-[18px] md:h-[18px]" strokeWidth={2.4} />
+              <HandsupLogo className="w-[19px] h-[19px] md:w-[21px] md:h-[21px]" />
             </span>
-            <span className="font-display text-lg font-extrabold tracking-tight bg-gradient-to-r from-indigo-700 via-sky-600 to-fuchsia-600 bg-clip-text text-transparent">
-              CardPulse
+            <span className="font-display text-lg font-extrabold tracking-tight bg-gradient-to-r from-indigo-700 via-sky-600 to-fuchsia-600 dark:from-indigo-300 dark:via-sky-300 dark:to-fuchsia-300 bg-clip-text text-transparent">
+              Handsupclass
             </span>
           </button>
 
           {/* Zone 2: Desktop concise single-line nav links */}
           <nav
             aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-1.5 text-sm font-medium bg-white/45 border border-white/75 rounded-2xl p-1 shadow-inner"
+            className="hidden md:flex items-center gap-1.5 text-sm font-medium bg-white/45 dark:bg-slate-900/55 border border-white/75 dark:border-white/10 rounded-2xl p-1 shadow-inner"
           >
             {(
               [
@@ -809,7 +836,7 @@ export default function App() {
                   className={`px-3.5 py-1.5 rounded-xl transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                     active
                       ? 'bg-gradient-to-r from-indigo-600 to-sky-600 text-white font-bold shadow-[0_4px_12px_-3px_rgba(79,70,229,0.5)]'
-                      : 'text-slate-700 hover:text-indigo-800 hover:bg-white/70'
+                      : 'text-slate-700 dark:text-slate-300 hover:text-indigo-800 dark:hover:text-white hover:bg-white/70 dark:hover:bg-white/10'
                   }`}
                 >
                   {item.label}
@@ -818,8 +845,8 @@ export default function App() {
             })}
           </nav>
 
-          {/* Zone 3: Cloud Sync + Language toggle + 1 primary action (Live Scan) */}
-          <div className="flex items-center gap-2 shrink-0">
+          {/* Zone 3: Cloud Sync + Theme + Language + Live Scan */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <CloudSyncControl
               user={user}
               authReady={authReady}
@@ -836,12 +863,21 @@ export default function App() {
             />
             <button
               type="button"
+              onClick={() => setIsDark((v) => !v)}
+              aria-label={isDark ? t.themeToLight : t.themeToDark}
+              title={isDark ? t.themeToLight : t.themeToDark}
+              className="btn-3d btn-3d-glass min-h-[38px] w-[38px] inline-flex items-center justify-center text-slate-700 dark:text-amber-300 hover:text-indigo-700 dark:hover:text-amber-200 rounded-xl shrink-0 cursor-pointer"
+            >
+              {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            </button>
+            <button
+              type="button"
               onClick={toggleLang}
               aria-label={t.switchLangAria}
               title={t.switchLangAria}
-              className="btn-3d btn-3d-glass min-h-[38px] px-2.5 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-slate-900 rounded-xl whitespace-nowrap shrink-0 cursor-pointer"
+              className="btn-3d btn-3d-glass min-h-[38px] px-2.5 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-100 hover:text-slate-900 dark:hover:text-white rounded-xl whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <Languages className="w-3.5 h-3.5 text-indigo-600" />
+              <Languages className="w-3.5 h-3.5 text-indigo-600 dark:text-sky-300" />
               <span>{t.switchLangLabel}</span>
             </button>
             <button
@@ -873,20 +909,20 @@ export default function App() {
           <PWAInstallButton compact />
         </div>
         {authReady && !user && !gmailBannerDismissed && (
-          <div className="no-print mb-5 glass-surface rounded-2xl p-3.5 sm:px-5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border border-white/80">
+          <div className="no-print mb-5 glass-surface rounded-2xl p-3.5 sm:px-5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border border-white/80 dark:border-white/10">
             <div className="flex items-start sm:items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-xl bg-white/90 border border-slate-200/80 shadow-sm flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-white/95 dark:bg-slate-800/90 border border-slate-200/80 dark:border-white/15 shadow-sm flex items-center justify-center shrink-0">
                 <GoogleMark className="w-5 h-5" />
               </div>
               <div className="min-w-0">
-                <p className="font-display text-sm font-bold text-slate-900">
+                <p className="font-display text-sm font-bold text-slate-900 dark:text-slate-100">
                   {t.gmailBannerTitle}
                 </p>
-                <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">
+                <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed">
                   {t.gmailBannerDesc}
                 </p>
                 {gmailBannerError && (
-                  <p className="text-[11px] font-medium text-rose-700 mt-1.5 inline-flex items-center gap-1.5">
+                  <p className="text-[11px] font-medium text-rose-700 dark:text-rose-400 mt-1.5 inline-flex items-center gap-1.5">
                     <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                     <span>{gmailBannerError}</span>
                   </p>
@@ -898,10 +934,10 @@ export default function App() {
                 type="button"
                 disabled={gmailSigningIn}
                 onClick={handleQuickGmailSignIn}
-                className="btn-3d btn-3d-glass min-h-[40px] px-4 inline-flex items-center gap-2 text-xs font-bold text-slate-900 hover:text-indigo-700 rounded-xl whitespace-nowrap disabled:opacity-60 cursor-pointer"
+                className="btn-3d btn-3d-glass min-h-[40px] px-4 inline-flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-slate-100 hover:text-indigo-700 dark:hover:text-sky-300 rounded-xl whitespace-nowrap disabled:opacity-60 cursor-pointer"
               >
                 {gmailSigningIn ? (
-                  <Loader2 className="w-4 h-4 animate-spin text-indigo-600" />
+                  <Loader2 className="w-4 h-4 animate-spin text-indigo-600 dark:text-sky-300" />
                 ) : (
                   <GoogleMark className="w-4 h-4 shrink-0" />
                 )}
@@ -911,17 +947,25 @@ export default function App() {
                 type="button"
                 onClick={() => setGmailBannerDismissed(true)}
                 aria-label={t.gmailDismissAria}
-                className="w-9 h-9 inline-flex items-center justify-center rounded-xl text-slate-500 hover:text-slate-800 hover:bg-white/70 transition-colors cursor-pointer"
+                className="w-9 h-9 inline-flex items-center justify-center rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white hover:bg-white/70 dark:hover:bg-white/10 transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
           </div>
         )}
+        {state.classes.length === 0 && state.quizzes.length === 0 && activeTab === 'quizzes' && (
+          <WelcomeOnboardingCard
+            onNavigate={(tab) => setActiveTab(tab)}
+            onLoadSample={() => setState(resetToSampleData())}
+          />
+        )}
         <div key={activeTab} className="animate-view-in">
         {activeTab === 'quizzes' && (
           <QuizzesView
             quizzes={state.quizzes}
+            classes={state.classes}
+            activeClassName={activeClass?.name ?? ''}
             activeQuizId={activeQuiz?.id ?? null}
             hasQuizResponses={(quizId) => {
               const byQuiz = state.responses[quizId];
@@ -996,7 +1040,7 @@ export default function App() {
       {/* Mobile Fixed Bottom Navigation Bar (4 primary requested tabs, <= 15% combined sticky height) */}
       <nav
         aria-label="Mobile navigation"
-        className="no-print md:hidden fixed bottom-0 left-0 right-0 z-40 glass-surface-strong border-t border-white/85 pb-safe"
+        className="no-print md:hidden fixed bottom-0 left-0 right-0 z-40 glass-surface-strong border-t border-white/85 dark:border-white/10 pb-safe"
       >
         <div className="grid grid-cols-4 h-[60px] px-2">
           {(
@@ -1016,8 +1060,8 @@ export default function App() {
                 onClick={() => setActiveTab(item.id)}
                 className={`flex flex-col items-center justify-center gap-0.5 min-h-[44px] my-1 rounded-2xl transition-all cursor-pointer ${
                   active
-                    ? 'bg-gradient-to-br from-indigo-500/15 to-sky-500/15 text-indigo-700'
-                    : 'text-slate-500 hover:text-slate-900'
+                    ? 'bg-gradient-to-br from-indigo-500/15 to-sky-500/15 dark:from-indigo-400/25 dark:to-sky-400/20 text-indigo-700 dark:text-sky-300'
+                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 <Icon className="w-5 h-5" strokeWidth={active ? 2.4 : 2} />
@@ -1040,6 +1084,7 @@ export default function App() {
           activeQuiz={activeQuiz}
           activeQuestionIndex={clampedQIndex}
           questionResponses={questionResponses}
+          initialDark={isDark}
           onChangeQuestionIndex={changeActiveQuestionIndex}
           onClose={() => setIsPresenting(false)}
         />

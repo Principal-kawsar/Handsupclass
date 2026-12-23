@@ -238,10 +238,10 @@ export function ClassesView({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight bg-gradient-to-r from-indigo-700 via-sky-700 to-teal-600 bg-clip-text text-transparent">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight bg-gradient-to-r from-indigo-700 via-sky-700 to-teal-600 dark:from-indigo-300 dark:via-sky-300 dark:to-teal-300 bg-clip-text text-transparent">
             {t.classesTitle}
           </h1>
-          <p className="text-sm text-slate-600 mt-1">
+          <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
             {t.classesSubtitle}
           </p>
         </div>
@@ -261,7 +261,7 @@ export function ClassesView({
           className="glass-surface-strong rounded-3xl p-5 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end"
         >
           <div className="sm:col-span-5">
-            <label className="block text-xs font-semibold text-slate-700 mb-1.5">{t.classNameLabel}</label>
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">{t.classNameLabel}</label>
             <input
               type="text"
               required
@@ -272,7 +272,7 @@ export function ClassesView({
             />
           </div>
           <div className="sm:col-span-4">
-            <label className="block text-xs font-semibold text-slate-700 mb-1.5">{t.subjectOptionalLabel}</label>
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">{t.subjectOptionalLabel}</label>
             <input
               type="text"
               placeholder={t.subjectPlaceholder}
@@ -302,11 +302,11 @@ export function ClassesView({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Class list sidebar */}
         <aside className="lg:col-span-4 glass-surface-strong rounded-3xl overflow-hidden">
-          <div className="px-5 py-3.5 border-b border-white/70 text-xs font-semibold text-slate-600">
+          <div className="px-5 py-3.5 border-b border-white/70 dark:border-white/12 text-xs font-semibold text-slate-600 dark:text-slate-300">
             {t.yourClasses(classes.length)}
           </div>
           {classes.length === 0 ? (
-            <div className="p-6 text-center text-sm text-slate-500">
+            <div className="p-6 text-center text-sm text-slate-500 dark:text-slate-400">
               {t.noClassesYet}
             </div>
           ) : (
@@ -321,18 +321,18 @@ export function ClassesView({
                     className={`w-full text-left px-5 py-3.5 transition-all flex items-center justify-between gap-3 cursor-pointer ${
                       isSelected
                         ? 'bg-gradient-to-r from-indigo-500/15 via-sky-500/12 to-transparent border-l-4 border-indigo-600'
-                        : 'hover:bg-white/50 border-l-4 border-transparent'
+                        : 'hover:bg-white/50 dark:hover:bg-white/10 border-l-4 border-transparent'
                     }`}
                   >
                     <div className="min-w-0">
                       <div
                         className={`text-sm font-semibold truncate ${
-                          isSelected ? 'text-indigo-900' : 'text-slate-900'
+                          isSelected ? 'text-indigo-900' : 'text-slate-900 dark:text-slate-100'
                         }`}
                       >
                         {cls.name}
                       </div>
-                      <div className="text-xs text-slate-600 mt-0.5 truncate tabular-nums">
+                      <div className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 truncate tabular-nums">
                         {cls.subject ? `${cls.subject} · ` : ''}
                         {t.cardsRatio(cls.students.length, TOTAL_CARDS)}
                       </div>
@@ -354,11 +354,11 @@ export function ClassesView({
           {!activeClass ? (
             <div className="py-12 text-center space-y-2">
               <Users className="w-8 h-8 text-indigo-300 mx-auto" />
-              <p className="text-sm text-slate-600">{t.selectOrCreateClass}</p>
+              <p className="text-sm text-slate-600 dark:text-slate-300">{t.selectOrCreateClass}</p>
             </div>
           ) : (
             <>
-              <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 pb-4 border-b border-white/70">
+              <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 pb-4 border-b border-white/70 dark:border-white/12">
                 <div className="flex-1 min-w-0 space-y-1.5">
                   <input
                     type="text"
@@ -371,7 +371,7 @@ export function ClassesView({
                       })
                     }
                     aria-label={t.classNameLabel}
-                    className="w-full font-display text-xl font-bold text-slate-900 bg-transparent border border-transparent hover:border-white/80 focus:border-sky-500 focus:bg-white/80 rounded-lg px-2 py-0.5 -mx-2 focus:outline-none"
+                    className="w-full font-display text-xl font-bold text-slate-900 dark:text-slate-100 bg-transparent border border-transparent hover:border-white/80 focus:border-sky-500 focus:bg-white/80 rounded-lg px-2 py-0.5 -mx-2 focus:outline-none"
                   />
                   <input
                     type="text"
@@ -385,7 +385,7 @@ export function ClassesView({
                       })
                     }
                     aria-label={t.subjectOptionalLabel}
-                    className="w-full text-sm text-slate-600 bg-transparent border border-transparent hover:border-white/80 focus:border-sky-500 focus:bg-white/80 rounded-lg px-2 py-0.5 -mx-2 focus:outline-none"
+                    className="w-full text-sm text-slate-600 dark:text-slate-300 bg-transparent border border-transparent hover:border-white/80 focus:border-sky-500 focus:bg-white/80 rounded-lg px-2 py-0.5 -mx-2 focus:outline-none"
                   />
                 </div>
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -418,7 +418,7 @@ export function ClassesView({
                     type="button"
                     onClick={() => onDeleteClass(activeClass.id)}
                     aria-label={t.colRemove}
-                    className="min-h-[40px] min-w-[40px] flex items-center justify-center text-slate-500 hover:text-red-600 hover:bg-red-50/80 rounded-xl transition-colors cursor-pointer"
+                    className="min-h-[40px] min-w-[40px] flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-red-600 hover:bg-red-50/80 rounded-xl transition-colors cursor-pointer"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -435,14 +435,14 @@ export function ClassesView({
               {/* 60-card Capacity Meter */}
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-xs font-semibold">
-                  <span className="text-slate-700 tabular-nums">
+                  <span className="text-slate-700 dark:text-slate-200 tabular-nums">
                     {t.cardsRatio(activeClass.students.length, TOTAL_CARDS)}
                   </span>
                   <span className="text-indigo-700 tabular-nums">
                     {t.cardsRemainingLabel(availableCards.length)}
                   </span>
                 </div>
-                <div className="h-2.5 w-full rounded-full bg-white/75 border border-white/90 overflow-hidden shadow-inner">
+                <div className="h-2.5 w-full rounded-full bg-white/75 dark:bg-slate-800/60 border border-white/90 dark:border-white/12 overflow-hidden shadow-inner">
                   <div
                     className={`h-full rounded-full transition-all duration-500 progress-shimmer ${
                       rosterPct >= 90
@@ -457,7 +457,7 @@ export function ClassesView({
               {/* Add single student row */}
               <form onSubmit={handleAddStudent} className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
                 <div className="sm:col-span-6">
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
                     {t.addStudentLabel}
                   </label>
                   <input
@@ -469,7 +469,7 @@ export function ClassesView({
                   />
                 </div>
                 <div className="sm:col-span-3">
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
                     {t.cardNumberLabel}
                   </label>
                   <select
@@ -522,7 +522,7 @@ export function ClassesView({
 
               {showBulkImport && (
                 <div className="glass-surface rounded-2xl p-4 space-y-3">
-                  <label className="block text-xs font-semibold text-slate-700">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
                     {t.bulkHelper}
                   </label>
                   <textarea
@@ -567,7 +567,7 @@ export function ClassesView({
                       type="button"
                       onClick={() => setRosterSearch('')}
                       aria-label={t.cancel}
-                      className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 dark:text-slate-200 cursor-pointer"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -579,7 +579,7 @@ export function ClassesView({
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-white/80 text-xs font-semibold text-slate-600">
+                    <tr className="border-b border-white/80 dark:border-white/12 text-xs font-semibold text-slate-600 dark:text-slate-300">
                       <th className="py-2.5 pr-4 w-28">{t.colCardHash}</th>
                       <th className="py-2.5 px-2">{t.colStudentName}</th>
                       <th className="py-2.5 pl-4 w-16 text-right">{t.colRemove}</th>
@@ -588,13 +588,13 @@ export function ClassesView({
                   <tbody className="divide-y divide-white/60 text-sm">
                     {activeClass.students.length === 0 ? (
                       <tr>
-                        <td colSpan={3} className="py-8 text-center text-slate-500">
+                        <td colSpan={3} className="py-8 text-center text-slate-500 dark:text-slate-400">
                           {t.noStudentsYet}
                         </td>
                       </tr>
                     ) : filteredStudents.length === 0 ? (
                       <tr>
-                        <td colSpan={3} className="py-8 text-center text-slate-500">
+                        <td colSpan={3} className="py-8 text-center text-slate-500 dark:text-slate-400">
                           {t.rosterNoMatch}
                         </td>
                       </tr>
@@ -621,7 +621,7 @@ export function ClassesView({
                               value={stu.name}
                               onChange={(e) => handleRenameStudent(stu.id, e.target.value)}
                               aria-label={`Student name for card ${stu.cardNumber}`}
-                              className="w-full min-h-[38px] px-2.5 text-sm text-slate-900 bg-transparent border border-transparent hover:border-white/80 focus:border-sky-500 focus:bg-white/80 rounded-lg focus:outline-none"
+                              className="w-full min-h-[38px] px-2.5 text-sm text-slate-900 dark:text-slate-100 bg-transparent border border-transparent hover:border-white/80 focus:border-sky-500 focus:bg-white/80 rounded-lg focus:outline-none"
                             />
                           </td>
                           <td className="py-2 pl-4 text-right">

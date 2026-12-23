@@ -130,7 +130,7 @@ export function GamificationPanel({ summary, onOpenScan }: GamificationPanelProp
             </div>
             <div className="min-w-0 flex-1 space-y-2">
               <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                <h2 className="font-display text-lg sm:text-xl font-extrabold text-slate-900">
+                <h2 className="font-display text-lg sm:text-xl font-extrabold text-slate-900 dark:text-slate-100">
                   {t.classQuestTitle}
                 </h2>
                 <span className="text-xs font-semibold text-indigo-700 tabular-nums">
@@ -145,7 +145,7 @@ export function GamificationPanel({ summary, onOpenScan }: GamificationPanelProp
                     style={{ width: `${Math.max(summary.totalXp > 0 ? 4 : 0, summary.classLevelProgressPct)}%` }}
                   />
                 </div>
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 tabular-nums">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-300 tabular-nums">
                   <span className="font-bold text-indigo-700">
                     {t.totalXpLabel(summary.totalXp)}
                   </span>
@@ -153,7 +153,7 @@ export function GamificationPanel({ summary, onOpenScan }: GamificationPanelProp
                 </div>
               </div>
 
-              <p className="text-xs text-slate-500">{t.xpRulesHint}</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">{t.xpRulesHint}</p>
             </div>
           </div>
 
@@ -165,7 +165,7 @@ export function GamificationPanel({ summary, onOpenScan }: GamificationPanelProp
                   {summary.topStreak}×
                 </span>
               </div>
-              <div className="text-[11px] font-medium text-slate-600 whitespace-nowrap">
+              <div className="text-[11px] font-medium text-slate-600 dark:text-slate-300 whitespace-nowrap">
                 {t.topStreakLabel}
               </div>
             </div>
@@ -177,7 +177,7 @@ export function GamificationPanel({ summary, onOpenScan }: GamificationPanelProp
                   {summary.totalBadgesUnlocked}
                 </span>
               </div>
-              <div className="text-[11px] font-medium text-slate-600 whitespace-nowrap">
+              <div className="text-[11px] font-medium text-slate-600 dark:text-slate-300 whitespace-nowrap">
                 {t.badgesUnlockedLabel}
               </div>
             </div>
@@ -199,10 +199,10 @@ export function GamificationPanel({ summary, onOpenScan }: GamificationPanelProp
           <div className="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center icon-orb-3d">
             <Trophy className="w-7 h-7" />
           </div>
-          <h3 className="font-display text-lg font-bold text-slate-900">
+          <h3 className="font-display text-lg font-bold text-slate-900 dark:text-slate-100">
             {t.gamificationEmptyTitle}
           </h3>
-          <p className="text-sm text-slate-600 max-w-md mx-auto">
+          <p className="text-sm text-slate-600 dark:text-slate-300 max-w-md mx-auto">
             {t.gamificationEmptySub}
           </p>
           <button
@@ -220,12 +220,12 @@ export function GamificationPanel({ summary, onOpenScan }: GamificationPanelProp
           {top3.length > 0 && (
             <section className="glass-surface rounded-3xl p-5 sm:p-7 space-y-5">
               <div className="flex items-center justify-between gap-3">
-                <h3 className="font-display text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                <h3 className="font-display text-lg font-extrabold text-slate-900 dark:text-slate-100 flex items-center gap-2">
                   <Crown className="w-5 h-5 text-amber-500" />
                   {t.podiumTitle}
                 </h3>
-                <span className="text-xs font-medium text-slate-500 tabular-nums">
-                  {t.perfectQuizzesLabel}: <strong className="text-slate-900">{summary.perfectQuizCount}</strong>
+                <span className="text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums">
+                  {t.perfectQuizzesLabel}: <strong className="text-slate-900 dark:text-slate-100">{summary.perfectQuizCount}</strong>
                 </span>
               </div>
 
@@ -236,14 +236,14 @@ export function GamificationPanel({ summary, onOpenScan }: GamificationPanelProp
                     <div className="w-11 h-11 mx-auto rounded-xl bg-gradient-to-br from-slate-200 to-slate-500 text-white flex items-center justify-center icon-orb-3d">
                       <Medal className="w-6 h-6" />
                     </div>
-                    <div className="font-mono text-xs font-bold text-slate-600">#2</div>
-                    <div className="font-display text-base font-extrabold text-slate-900 truncate">
+                    <div className="font-mono text-xs font-bold text-slate-600 dark:text-slate-300">#2</div>
+                    <div className="font-display text-base font-extrabold text-slate-900 dark:text-slate-100 truncate">
                       {top3[1].name}
                     </div>
-                    <div className="text-xs font-bold text-slate-700 tabular-nums">
+                    <div className="text-xs font-bold text-slate-700 dark:text-slate-200 tabular-nums">
                       {t.totalXpLabel(top3[1].xp)} · LV {top3[1].level}
                     </div>
-                    <div className="text-[11px] font-semibold text-slate-600 tabular-nums">
+                    <div className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 tabular-nums">
                       {top3[1].accuracy ?? 0}%
                       {top3[1].bestStreak >= 2 && ` · ${t.streakSuffix(top3[1].bestStreak)}`}
                     </div>
@@ -257,7 +257,7 @@ export function GamificationPanel({ summary, onOpenScan }: GamificationPanelProp
                       <Crown className="w-8 h-8" />
                     </div>
                     <div className="font-mono text-xs font-extrabold text-amber-900">#1</div>
-                    <div className="font-display text-lg font-extrabold text-slate-900 truncate">
+                    <div className="font-display text-lg font-extrabold text-slate-900 dark:text-slate-100 truncate">
                       {top3[0].name}
                     </div>
                     <div className="text-sm font-extrabold text-amber-950 tabular-nums">
@@ -277,7 +277,7 @@ export function GamificationPanel({ summary, onOpenScan }: GamificationPanelProp
                       <Award className="w-6 h-6" />
                     </div>
                     <div className="font-mono text-xs font-bold text-orange-900">#3</div>
-                    <div className="font-display text-base font-extrabold text-slate-900 truncate">
+                    <div className="font-display text-base font-extrabold text-slate-900 dark:text-slate-100 truncate">
                       {top3[2].name}
                     </div>
                     <div className="text-xs font-bold text-orange-950 tabular-nums">
@@ -295,7 +295,7 @@ export function GamificationPanel({ summary, onOpenScan }: GamificationPanelProp
 
           {/* Achievement Badges Showcase */}
           <section className="glass-surface rounded-3xl p-5 sm:p-6 space-y-4">
-            <h3 className="font-display text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+            <h3 className="font-display text-base sm:text-lg font-extrabold text-slate-900 dark:text-slate-100 flex items-center gap-2">
               <Award className="w-5 h-5 text-violet-600" />
               {t.badgeShowcaseTitle}
             </h3>
@@ -310,8 +310,8 @@ export function GamificationPanel({ summary, onOpenScan }: GamificationPanelProp
                     key={id}
                     className={`rounded-2xl p-3.5 text-center space-y-2 border transition-transform ${
                       unlocked
-                        ? 'glass-card-3d border-white/90'
-                        : 'bg-white/35 border-white/50 opacity-60'
+                        ? 'glass-card-3d border-white/90 dark:border-white/12'
+                        : 'bg-white/35 dark:bg-slate-800/60 border-white/50 opacity-60'
                     }`}
                   >
                     <div
@@ -321,10 +321,10 @@ export function GamificationPanel({ summary, onOpenScan }: GamificationPanelProp
                     >
                       <Icon className="w-5 h-5" />
                     </div>
-                    <div className="text-xs font-bold text-slate-900 leading-tight">
+                    <div className="text-xs font-bold text-slate-900 dark:text-slate-100 leading-tight">
                       {meta.label(t)}
                     </div>
-                    <div className="text-[11px] text-slate-500 leading-snug">
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
                       {meta.desc(t)}
                     </div>
                     <div className="text-[11px] font-mono font-bold text-indigo-700 tabular-nums">
@@ -339,18 +339,18 @@ export function GamificationPanel({ summary, onOpenScan }: GamificationPanelProp
           {/* Full Student XP Leaderboard Table */}
           <section className="glass-surface-strong rounded-3xl overflow-hidden">
             <div className="px-5 py-4 border-b border-slate-900/5 flex items-center justify-between gap-3">
-              <h3 className="font-display text-lg font-extrabold text-slate-900 flex items-center gap-2">
+              <h3 className="font-display text-lg font-extrabold text-slate-900 dark:text-slate-100 flex items-center gap-2">
                 <Trophy className="w-5 h-5 text-amber-500" />
                 {t.xpLeaderboardTitle}
               </h3>
-              <span className="text-xs font-medium text-slate-500 tabular-nums">
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums">
                 {t.studentsCountLabel(summary.students.length)}
               </span>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-900/8 bg-white/45 text-xs font-semibold text-slate-600">
+                  <tr className="border-b border-slate-900/8 bg-white/45 dark:bg-slate-800/60 text-xs font-semibold text-slate-600 dark:text-slate-300">
                     <th className="py-3 pl-5 pr-3 w-16">{t.colRank}</th>
                     <th className="py-3 px-3 min-w-[160px]">{t.student}</th>
                     <th className="py-3 px-3 min-w-[180px]">{t.colLevelXp}</th>
@@ -369,10 +369,10 @@ export function GamificationPanel({ summary, onOpenScan }: GamificationPanelProp
                               stu.rank === 1
                                 ? 'text-amber-600'
                                 : stu.rank === 2
-                                ? 'text-slate-600'
+                                ? 'text-slate-600 dark:text-slate-300'
                                 : stu.rank === 3
                                 ? 'text-orange-600'
-                                : 'text-slate-500'
+                                : 'text-slate-500 dark:text-slate-400'
                             }
                           >
                             #{stu.rank}
@@ -382,15 +382,15 @@ export function GamificationPanel({ summary, onOpenScan }: GamificationPanelProp
                         )}
                       </td>
                       <td className="py-3 px-3">
-                        <div className="font-semibold text-slate-900">{stu.name}</div>
-                        <div className="text-[11px] text-slate-500 font-mono tabular-nums">
+                        <div className="font-semibold text-slate-900 dark:text-slate-100">{stu.name}</div>
+                        <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono tabular-nums">
                           #{String(stu.cardNumber).padStart(2, '0')} · {getTierLabel(stu.level, t)}
                         </div>
                       </td>
                       <td className="py-3 px-3">
                         <div className="flex items-center justify-between text-xs font-mono tabular-nums mb-1">
                           <span className="font-bold text-indigo-700">LV {stu.level}</span>
-                          <span className="font-semibold text-slate-700">{stu.xp} XP</span>
+                          <span className="font-semibold text-slate-700 dark:text-slate-200">{stu.xp} XP</span>
                         </div>
                         <div className="h-2 w-full rounded-full bg-slate-900/10 overflow-hidden">
                           <div

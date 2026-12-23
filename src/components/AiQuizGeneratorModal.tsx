@@ -7,6 +7,7 @@ export interface GeneratedQuizPayload {
   title: string;
   description: string;
   topic?: string;
+  classTag?: string;
   questions: Array<{
     prompt: string;
     options: Record<AnswerOption, string>;
@@ -17,18 +18,22 @@ export interface GeneratedQuizPayload {
 
 interface AiQuizGeneratorModalProps {
   hasActiveQuiz: boolean;
+  classNames?: string[];
+  defaultClassTag?: string;
   onClose: () => void;
   onGenerated: (payload: GeneratedQuizPayload, target: 'new' | 'append') => void;
 }
 
 export function AiQuizGeneratorModal({
   hasActiveQuiz,
+  classNames = [],
+  defaultClassTag = '',
   onClose,
   onGenerated,
 }: AiQuizGeneratorModalProps) {
   const { lang, t } = useLanguage();
   const [topic, setTopic] = useState('');
-  const [gradeLevel, setGradeLevel] = useState('');
+  const [gradeLevel, setGradeLevel] = useState(defaultClassTag);
   const [count, setCount] = useState<number>(5);
   const [language, setLanguage] = useState<'en' | 'bn'>(lang);
   const [target, setTarget] = useState<'new' | 'append'>('new');
@@ -58,7 +63,13 @@ export function AiQuizGeneratorModal({
         setErrorMsg(data.error || t.aiErrorGeneric);
         return;
       }
-      onGenerated(data, target);
+      onGenerated(
+        {
+          ...data,
+          classTag: gradeLevel.trim() || undefined,
+        },
+        target
+      );
       onClose();
     } catch {
       setErrorMsg(t.aiErrorNetwork);
@@ -85,10 +96,10 @@ export function AiQuizGeneratorModal({
               <Sparkles className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="font-display text-lg font-bold text-slate-900">
+              <h2 className="font-display text-lg font-bold text-slate-900 dark:text-slate-100">
                 {t.aiModalTitle}
               </h2>
-              <p className="text-xs text-slate-600 mt-0.5">
+              <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
                 {t.aiModalSubtitle}
               </p>
             </div>
@@ -98,7 +109,7 @@ export function AiQuizGeneratorModal({
             onClick={onClose}
             disabled={loading}
             aria-label={t.cancel}
-            className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl text-slate-500 hover:bg-white/70 hover:text-slate-900 disabled:opacity-40 cursor-pointer"
+            className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl text-slate-500 dark:text-slate-400 hover:bg-white/70 dark:hover:bg-white/10 hover:text-slate-900 dark:text-slate-100 disabled:opacity-40 cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -106,7 +117,7 @@ export function AiQuizGeneratorModal({
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label htmlFor="ai-topic" className="block text-xs font-semibold text-slate-700 mb-1.5">
+            <label htmlFor="ai-topic" className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
               {t.aiTopicLabel}
             </label>
             <textarea
@@ -117,13 +128,13 @@ export function AiQuizGeneratorModal({
               value={topic}
               onChange={(e) => setTopic(e.target.value)}
               disabled={loading}
-              className="glass-input w-full p-3 text-sm text-slate-900 rounded-xl focus:outline-none resize-y"
+              className="glass-input w-full p-3 text-sm text-slate-900 dark:text-slate-100 rounded-xl focus:outline-none resize-y"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label htmlFor="ai-language" className="block text-xs font-semibold text-slate-700 mb-1.5">
+              <label htmlFor="ai-language" className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
                 {t.aiLanguageLabel}
               </label>
               <select
@@ -131,7 +142,7 @@ export function AiQuizGeneratorModal({
                 value={language}
                 onChange={(e) => setLanguage(e.target.value === 'bn' ? 'bn' : 'en')}
                 disabled={loading}
-                className="glass-input w-full min-h-[42px] px-3 text-sm text-slate-900 rounded-xl focus:outline-none"
+                className="glass-input w-full min-h-[42px] px-3 text-sm text-slate-900 dark:text-slate-100 rounded-xl focus:outline-none"
               >
                 <option value="bn">বাংলা (Bengali)</option>
                 <option value="en">English</option>
@@ -139,7 +150,7 @@ export function AiQuizGeneratorModal({
             </div>
 
             <div>
-              <label htmlFor="ai-count" className="block text-xs font-semibold text-slate-700 mb-1.5">
+              <label htmlFor="ai-count" className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
                 {t.aiCountLabel}
               </label>
               <select
@@ -147,7 +158,7 @@ export function AiQuizGeneratorModal({
                 value={count}
                 onChange={(e) => setCount(Number(e.target.value))}
                 disabled={loading}
-                className="glass-input w-full min-h-[42px] px-3 text-sm font-mono tabular-nums text-slate-900 rounded-xl focus:outline-none"
+                className="glass-input w-full min-h-[42px] px-3 text-sm font-mono tabular-nums text-slate-900 dark:text-slate-100 rounded-xl focus:outline-none"
               >
                 <option value={3}>{t.aiCountOption(3)}</option>
                 <option value={5}>{t.aiCountOption(5)}</option>
@@ -159,25 +170,31 @@ export function AiQuizGeneratorModal({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label htmlFor="ai-grade" className="block text-xs font-semibold text-slate-700 mb-1.5">
-                {t.aiGradeLabel}
+              <label htmlFor="ai-grade" className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
+                {t.classTagLabel} / {t.aiGradeLabel}
               </label>
               <input
                 id="ai-grade"
                 type="text"
-                placeholder={t.aiGradePlaceholder}
+                list="handsupclass-ai-classes-list"
+                placeholder={t.classTagPlaceholder}
                 value={gradeLevel}
                 onChange={(e) => setGradeLevel(e.target.value)}
                 disabled={loading}
-                className="glass-input w-full min-h-[42px] px-3 text-sm text-slate-900 rounded-xl focus:outline-none"
+                className="glass-input w-full min-h-[42px] px-3 text-sm text-slate-900 dark:text-slate-100 rounded-xl focus:outline-none"
               />
+              <datalist id="handsupclass-ai-classes-list">
+                {classNames.map((name) => (
+                  <option key={name} value={name} />
+                ))}
+              </datalist>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">
                 {t.aiTargetLabel}
               </label>
-              <div className="grid grid-cols-2 gap-1 p-1 bg-white/55 border border-white/80 rounded-xl shadow-inner">
+              <div className="grid grid-cols-2 gap-1 p-1 bg-white/55 dark:bg-slate-800/60 border border-white/80 dark:border-white/12 rounded-xl shadow-inner">
                 <button
                   type="button"
                   onClick={() => setTarget('new')}
@@ -185,7 +202,7 @@ export function AiQuizGeneratorModal({
                   className={`min-h-[34px] text-xs font-semibold rounded-lg transition-all cursor-pointer ${
                     target === 'new'
                       ? 'bg-gradient-to-r from-indigo-600 to-sky-600 text-white shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+                      : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:text-slate-100 hover:bg-white/60 dark:hover:bg-white/10'
                   }`}
                 >
                   {t.aiTargetNew}
@@ -197,7 +214,7 @@ export function AiQuizGeneratorModal({
                   className={`min-h-[34px] text-xs font-semibold rounded-lg transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
                     target === 'append'
                       ? 'bg-gradient-to-r from-indigo-600 to-sky-600 text-white shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+                      : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:text-slate-100 hover:bg-white/60 dark:hover:bg-white/10'
                   }`}
                 >
                   {t.aiTargetAppend}

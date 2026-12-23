@@ -109,6 +109,11 @@
           "description": "Optional topic tag for filtering and Question Bank organization.",
           "maxLength": 120
         },
+        "classTag": {
+          "type": "string",
+          "description": "Optional class label tag indicating which class this quiz belongs to.",
+          "maxLength": 120
+        },
         "questions": {
           "type": "array",
           "description": "Bounded list of up to 100 multiple-choice question objects."

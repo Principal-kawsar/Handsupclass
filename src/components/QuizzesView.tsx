@@ -5,6 +5,7 @@ import {
   Check,
   Copy,
   FileText,
+  GraduationCap,
   Library,
   Plus,
   Presentation,
@@ -16,17 +17,19 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { ANSWER_OPTIONS, type AnswerOption, type Question, type Quiz } from '../types';
+import { ANSWER_OPTIONS, type AnswerOption, type ClassRoster, type Question, type Quiz } from '../types';
 import { uid } from '../lib/storage';
 import { useLanguage } from '../lib/i18n';
 import { AiQuizGeneratorModal, type GeneratedQuizPayload } from './AiQuizGeneratorModal';
 
 interface QuizzesViewProps {
   quizzes: Quiz[];
+  classes?: ClassRoster[];
+  activeClassName?: string;
   activeQuizId: string | null;
   hasQuizResponses: (quizId: string) => boolean;
   onSelectQuiz: (id: string) => void;
-  onCreateQuiz: (title: string, description: string) => void;
+  onCreateQuiz: (title: string, description: string, classTag?: string) => void;
   onCreateGeneratedQuiz: (payload: GeneratedQuizPayload) => void;
   onUpdateQuiz: (quiz: Quiz) => void;
   onDuplicateQuiz: (quiz: Quiz) => void;
@@ -65,6 +68,8 @@ function shuffleQuestionOptions(q: Question): Question {
 
 export function QuizzesView({
   quizzes,
+  classes = [],
+  activeClassName = '',
   activeQuizId,
   hasQuizResponses,
   onSelectQuiz,
@@ -82,15 +87,30 @@ export function QuizzesView({
   const [showAiModal, setShowAiModal] = useState(false);
   const [newTitle, setNewTitle] = useState('');
   const [newDesc, setNewDesc] = useState('');
+  const [newClassTag, setNewClassTag] = useState('');
 
   // Search, filter & shuffle feedback state
   const [quizSearch, setQuizSearch] = useState('');
+  const [selectedQuizClassFilter, setSelectedQuizClassFilter] = useState<string>('__ALL__');
   const [bankSearch, setBankSearch] = useState('');
   const [selectedTopicFilter, setSelectedTopicFilter] = useState<string>('__ALL__');
+  const [selectedBankClassFilter, setSelectedBankClassFilter] = useState<string>('__ALL__');
   const [notice, setNotice] = useState<string | null>(null);
   const [confirmShuffleOpts, setConfirmShuffleOpts] = useState(false);
 
   const activeQuiz = quizzes.find((q) => q.id === activeQuizId) ?? quizzes[0] ?? null;
+
+  // Unique class tags across class rosters and existing quizzes for global autocomplete & filters
+  const allClassTags = useMemo(() => {
+    const set = new Set<string>();
+    for (const cls of classes) {
+      if (cls.name?.trim()) set.add(cls.name.trim());
+    }
+    for (const quiz of quizzes) {
+      if (quiz.classTag?.trim()) set.add(quiz.classTag.trim());
+    }
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+  }, [classes, quizzes]);
 
   // Unique topics across all quizzes and questions for autocomplete & bank filters
   const allTopics = useMemo(() => {
@@ -104,17 +124,26 @@ export function QuizzesView({
     return Array.from(set).sort((a, b) => a.localeCompare(b));
   }, [quizzes]);
 
+  const hasUntaggedClassQuiz = quizzes.some((quiz) => !quiz.classTag?.trim());
+
   // Filtered quizzes for sidebar
   const filteredQuizzes = useMemo(() => {
     const q = quizSearch.trim().toLowerCase();
-    if (!q) return quizzes;
     return quizzes.filter((quiz) => {
+      const tag = quiz.classTag?.trim() || '';
+      if (selectedQuizClassFilter === '__NONE__') {
+        if (tag) return false;
+      } else if (selectedQuizClassFilter !== '__ALL__') {
+        if (tag !== selectedQuizClassFilter) return false;
+      }
+      if (!q) return true;
       if (quiz.title.toLowerCase().includes(q)) return true;
       if (quiz.description?.toLowerCase().includes(q)) return true;
       if (quiz.topic?.toLowerCase().includes(q)) return true;
+      if (tag.toLowerCase().includes(q)) return true;
       return quiz.questions.some((item) => item.topic?.toLowerCase().includes(q));
     });
-  }, [quizzes, quizSearch]);
+  }, [quizzes, quizSearch, selectedQuizClassFilter]);
 
   // Flattened Question Bank across all quizzes
   const bankItems = useMemo(() => {
@@ -131,6 +160,12 @@ export function QuizzesView({
   const filteredBankItems = useMemo(() => {
     const term = bankSearch.trim().toLowerCase();
     return bankItems.filter((item) => {
+      const classTag = item.quiz.classTag?.trim() || '';
+      if (selectedBankClassFilter === '__NONE__') {
+        if (classTag) return false;
+      } else if (selectedBankClassFilter !== '__ALL__') {
+        if (classTag !== selectedBankClassFilter) return false;
+      }
       if (selectedTopicFilter === '__UNTAGGED__') {
         if (item.effectiveTopic) return false;
       } else if (selectedTopicFilter !== '__ALL__') {
@@ -139,12 +174,13 @@ export function QuizzesView({
       if (!term) return true;
       if (item.question.prompt.toLowerCase().includes(term)) return true;
       if (item.effectiveTopic.toLowerCase().includes(term)) return true;
+      if (classTag.toLowerCase().includes(term)) return true;
       if (item.quiz.title.toLowerCase().includes(term)) return true;
       return ANSWER_OPTIONS.some((opt) =>
         item.question.options[opt].toLowerCase().includes(term)
       );
     });
-  }, [bankItems, bankSearch, selectedTopicFilter]);
+  }, [bankItems, bankSearch, selectedTopicFilter, selectedBankClassFilter]);
 
   function flashNotice(message: string) {
     setNotice(message);
@@ -157,9 +193,10 @@ export function QuizzesView({
     e.preventDefault();
     const trimmed = newTitle.trim();
     if (!trimmed) return;
-    onCreateQuiz(trimmed, newDesc.trim());
+    onCreateQuiz(trimmed, newDesc.trim(), newClassTag.trim() || undefined);
     setNewTitle('');
     setNewDesc('');
+    setNewClassTag('');
     setShowNewQuizForm(false);
     setViewMode('builder');
   }
@@ -268,13 +305,18 @@ export function QuizzesView({
           <option key={topic} value={topic} />
         ))}
       </datalist>
+      <datalist id="handsupclass-classes-list">
+        {allClassTags.map((name) => (
+          <option key={name} value={name} />
+        ))}
+      </datalist>
 
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight bg-gradient-to-r from-indigo-700 via-sky-700 to-teal-600 bg-clip-text text-transparent">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight bg-gradient-to-r from-indigo-700 via-sky-700 to-teal-600 dark:from-indigo-300 dark:via-sky-300 dark:to-teal-300 bg-clip-text text-transparent">
             {t.quizzesTitle}
           </h1>
-          <p className="text-sm text-slate-600 mt-1">
+          <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
             {t.quizzesSubtitle}
           </p>
         </div>
@@ -286,7 +328,7 @@ export function QuizzesView({
               className={`inline-flex items-center gap-1.5 min-h-[36px] px-3 text-xs font-semibold rounded-lg transition-all whitespace-nowrap cursor-pointer ${
                 viewMode === 'builder'
                   ? 'bg-gradient-to-r from-indigo-600 to-sky-600 text-white shadow-sm'
-                  : 'text-slate-700 hover:bg-white/60'
+                  : 'text-slate-700 dark:text-slate-200 hover:bg-white/60 dark:hover:bg-white/10'
               }`}
             >
               <FileText className="w-3.5 h-3.5" />
@@ -298,7 +340,7 @@ export function QuizzesView({
               className={`inline-flex items-center gap-1.5 min-h-[36px] px-3 text-xs font-semibold rounded-lg transition-all whitespace-nowrap cursor-pointer ${
                 viewMode === 'bank'
                   ? 'bg-gradient-to-r from-indigo-600 to-sky-600 text-white shadow-sm'
-                  : 'text-slate-700 hover:bg-white/60'
+                  : 'text-slate-700 dark:text-slate-200 hover:bg-white/60 dark:hover:bg-white/10'
               }`}
             >
               <Library className="w-3.5 h-3.5" />
@@ -318,7 +360,15 @@ export function QuizzesView({
           </button>
           <button
             type="button"
-            onClick={() => setShowNewQuizForm((v) => !v)}
+            onClick={() =>
+              setShowNewQuizForm((v) => {
+                const next = !v;
+                if (next && !newClassTag && activeClassName) {
+                  setNewClassTag(activeClassName);
+                }
+                return next;
+              })
+            }
             className="btn-3d btn-3d-primary inline-flex items-center justify-center gap-2 min-h-[44px] px-4 text-sm font-semibold rounded-xl whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
@@ -346,8 +396,8 @@ export function QuizzesView({
           onSubmit={handleCreateQuiz}
           className="glass-surface-strong rounded-3xl p-5 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end"
         >
-          <div className="sm:col-span-5">
-            <label className="block text-xs font-semibold text-slate-700 mb-1.5">{t.quizTitleLabel}</label>
+          <div className="sm:col-span-4">
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">{t.quizTitleLabel}</label>
             <input
               type="text"
               required
@@ -357,8 +407,19 @@ export function QuizzesView({
               className="glass-input w-full min-h-[42px] px-3 text-sm rounded-xl focus:outline-none"
             />
           </div>
-          <div className="sm:col-span-4">
-            <label className="block text-xs font-semibold text-slate-700 mb-1.5">{t.notesOptionalLabel}</label>
+          <div className="sm:col-span-3">
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">{t.classTagLabel}</label>
+            <input
+              type="text"
+              list="handsupclass-classes-list"
+              placeholder={t.classTagPlaceholder}
+              value={newClassTag}
+              onChange={(e) => setNewClassTag(e.target.value)}
+              className="glass-input w-full min-h-[42px] px-3 text-sm rounded-xl focus:outline-none"
+            />
+          </div>
+          <div className="sm:col-span-3">
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1.5">{t.notesOptionalLabel}</label>
             <input
               type="text"
               placeholder={t.notesPlaceholder}
@@ -367,10 +428,10 @@ export function QuizzesView({
               className="glass-input w-full min-h-[42px] px-3 text-sm rounded-xl focus:outline-none"
             />
           </div>
-          <div className="sm:col-span-3 flex gap-2">
+          <div className="sm:col-span-2 flex gap-2">
             <button
               type="submit"
-              className="btn-3d btn-3d-emerald flex-1 min-h-[42px] px-4 text-sm font-semibold rounded-xl cursor-pointer"
+              className="btn-3d btn-3d-emerald flex-1 min-h-[42px] px-3 text-sm font-semibold rounded-xl cursor-pointer"
             >
               {t.create}
             </button>
@@ -390,17 +451,40 @@ export function QuizzesView({
         <section className="space-y-4">
           <div className="glass-surface-strong rounded-3xl p-4 sm:p-5 space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
-              <div className="relative flex-1 max-w-md">
-                <Search className="w-4 h-4 text-indigo-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <input
-                  type="text"
-                  value={bankSearch}
-                  onChange={(e) => setBankSearch(e.target.value)}
-                  placeholder={t.searchBankPlaceholder}
-                  className="glass-input w-full min-h-[40px] pl-9 pr-3 text-sm rounded-xl focus:outline-none"
-                />
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-1">
+                <div className="relative flex-1 max-w-md">
+                  <Search className="w-4 h-4 text-indigo-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={bankSearch}
+                    onChange={(e) => setBankSearch(e.target.value)}
+                    placeholder={t.searchBankPlaceholder}
+                    className="glass-input w-full min-h-[40px] pl-9 pr-3 text-sm rounded-xl focus:outline-none"
+                  />
+                </div>
+                {allClassTags.length > 0 && (
+                  <div className="relative shrink-0">
+                    <GraduationCap className="w-3.5 h-3.5 text-indigo-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <select
+                      value={selectedBankClassFilter}
+                      onChange={(e) => setSelectedBankClassFilter(e.target.value)}
+                      aria-label={t.classTagLabel}
+                      className="glass-input min-h-[40px] max-w-[220px] pl-8 pr-3 text-xs font-semibold rounded-xl focus:outline-none"
+                    >
+                      <option value="__ALL__">{t.allClassesFilter}</option>
+                      {allClassTags.map((cls) => (
+                        <option key={cls} value={cls}>
+                          {cls}
+                        </option>
+                      ))}
+                      {hasUntaggedClassQuiz && (
+                        <option value="__NONE__">{t.noClassTagFilter}</option>
+                      )}
+                    </select>
+                  </div>
+                )}
               </div>
-              <span className="text-xs font-medium text-slate-600 tabular-nums whitespace-nowrap">
+              <span className="text-xs font-medium text-slate-600 dark:text-slate-300 tabular-nums whitespace-nowrap">
                 {t.bankCountLabel(filteredBankItems.length, bankItems.length)}
               </span>
             </div>
@@ -439,7 +523,7 @@ export function QuizzesView({
                   className={`min-h-[32px] px-3 text-xs font-semibold rounded-xl transition-all cursor-pointer ${
                     selectedTopicFilter === '__UNTAGGED__'
                       ? 'btn-3d btn-3d-primary'
-                      : 'btn-3d btn-3d-glass text-slate-600'
+                      : 'btn-3d btn-3d-glass text-slate-600 dark:text-slate-300'
                   }`}
                 >
                   {t.untaggedFilter}
@@ -451,8 +535,8 @@ export function QuizzesView({
           {filteredBankItems.length === 0 ? (
             <div className="glass-surface-strong rounded-3xl py-12 px-6 text-center space-y-2">
               <Library className="w-8 h-8 text-indigo-300 mx-auto" />
-              <p className="text-sm font-semibold text-slate-800">{t.bankEmptyTitle}</p>
-              <p className="text-xs text-slate-500">{t.bankEmptySub}</p>
+              <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">{t.bankEmptyTitle}</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">{t.bankEmptySub}</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -462,18 +546,26 @@ export function QuizzesView({
                   className="glass-card-3d rounded-3xl p-5 flex flex-col justify-between gap-4"
                 >
                   <div className="space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
-                      <span className="font-medium truncate max-w-[220px]">
-                        {quiz.title} · Q{index + 1}
-                      </span>
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-300">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 min-w-0">
+                        <span className="font-medium truncate max-w-[200px]">
+                          {quiz.title} · Q{index + 1}
+                        </span>
+                        {quiz.classTag && (
+                          <span className="inline-flex items-center gap-1 text-indigo-700 dark:text-indigo-300 font-semibold truncate max-w-[160px]">
+                            <GraduationCap className="w-3 h-3 shrink-0" />
+                            {quiz.classTag}
+                          </span>
+                        )}
+                      </div>
                       {effectiveTopic && (
-                        <span className="inline-flex items-center gap-1 text-indigo-700 font-semibold">
+                        <span className="inline-flex items-center gap-1 text-sky-700 dark:text-sky-300 font-semibold">
                           <Tag className="w-3 h-3" />
                           {effectiveTopic}
                         </span>
                       )}
                     </div>
-                    <h3 className="font-display text-sm font-bold text-slate-900 leading-snug">
+                    <h3 className="font-display text-sm font-bold text-slate-900 dark:text-slate-100 leading-snug">
                       {question.prompt || t.untitledQuestion}
                     </h3>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
@@ -485,7 +577,7 @@ export function QuizzesView({
                             className={`px-2.5 py-1.5 rounded-xl border flex items-center gap-1.5 ${
                               isKey
                                 ? 'bg-emerald-50/90 border-emerald-300 text-emerald-900 font-semibold'
-                                : 'bg-white/60 border-white/80 text-slate-700'
+                                : 'bg-white/60 dark:bg-slate-800/60 border-white/80 dark:border-white/12 text-slate-700 dark:text-slate-200'
                             }`}
                           >
                             <span className="font-mono font-bold shrink-0">{opt}.</span>
@@ -495,7 +587,7 @@ export function QuizzesView({
                       })}
                     </div>
                   </div>
-                  <div className="flex items-center justify-between gap-2 pt-3 border-t border-white/70">
+                  <div className="flex items-center justify-between gap-2 pt-3 border-t border-white/70 dark:border-white/12">
                     <button
                       type="button"
                       onClick={() => {
@@ -528,29 +620,54 @@ export function QuizzesView({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Quiz list sidebar */}
           <aside className="lg:col-span-4 glass-surface-strong rounded-3xl overflow-hidden">
-            <div className="px-5 py-3.5 border-b border-white/70 space-y-2.5">
-              <div className="text-xs font-semibold text-slate-600">
+            <div className="px-5 py-3.5 border-b border-white/70 dark:border-white/12 space-y-2.5">
+              <div className="text-xs font-semibold text-slate-600 dark:text-slate-300">
                 {t.savedQuizzes(quizzes.length)}
               </div>
-              {quizzes.length > 1 && (
-                <div className="relative">
-                  <Search className="w-3.5 h-3.5 text-indigo-500 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    type="text"
-                    value={quizSearch}
-                    onChange={(e) => setQuizSearch(e.target.value)}
-                    placeholder={t.searchQuizzesPlaceholder}
-                    className="glass-input w-full min-h-[36px] pl-8 pr-2.5 text-xs rounded-xl focus:outline-none"
-                  />
+              {quizzes.length > 0 && (quizSearch || allClassTags.length > 0 || quizzes.length > 1) && (
+                <div className="space-y-2">
+                  {quizzes.length > 1 && (
+                    <div className="relative">
+                      <Search className="w-3.5 h-3.5 text-indigo-500 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <input
+                        type="text"
+                        value={quizSearch}
+                        onChange={(e) => setQuizSearch(e.target.value)}
+                        placeholder={t.searchQuizzesPlaceholder}
+                        className="glass-input w-full min-h-[36px] pl-8 pr-2.5 text-xs rounded-xl focus:outline-none"
+                      />
+                    </div>
+                  )}
+                  {allClassTags.length > 0 && quizzes.length > 1 && (
+                    <div className="relative">
+                      <GraduationCap className="w-3.5 h-3.5 text-indigo-500 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <select
+                        value={selectedQuizClassFilter}
+                        onChange={(e) => setSelectedQuizClassFilter(e.target.value)}
+                        aria-label={t.classTagLabel}
+                        className="glass-input w-full min-h-[34px] pl-8 pr-2.5 text-xs font-medium rounded-xl focus:outline-none"
+                      >
+                        <option value="__ALL__">{t.allClassesFilter}</option>
+                        {allClassTags.map((cls) => (
+                          <option key={cls} value={cls}>
+                            {cls}
+                          </option>
+                        ))}
+                        {hasUntaggedClassQuiz && (
+                          <option value="__NONE__">{t.noClassTagFilter}</option>
+                        )}
+                      </select>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
             {filteredQuizzes.length === 0 ? (
-              <div className="p-6 text-center text-sm text-slate-500">
+              <div className="p-6 text-center text-sm text-slate-500 dark:text-slate-400">
                 {quizzes.length === 0 ? t.noQuizzesYet : t.bankEmptyTitle}
               </div>
             ) : (
-              <div className="divide-y divide-white/60">
+              <div className="divide-y divide-white/60 dark:divide-white/10">
                 {filteredQuizzes.map((quiz) => {
                   const isSelected = quiz.id === activeQuiz?.id;
                   return (
@@ -561,30 +678,48 @@ export function QuizzesView({
                         onSelectQuiz(quiz.id);
                         setConfirmShuffleOpts(false);
                       }}
-                      className={`w-full text-left px-5 py-3.5 transition-all flex items-center justify-between gap-3 cursor-pointer ${
+                      className={`w-full text-left px-5 py-3.5 transition-all cursor-pointer ${
                         isSelected
                           ? 'bg-gradient-to-r from-indigo-500/15 via-sky-500/12 to-transparent border-l-4 border-indigo-600'
-                          : 'hover:bg-white/50 border-l-4 border-transparent'
+                          : 'hover:bg-white/50 dark:hover:bg-white/10 border-l-4 border-transparent'
                       }`}
                     >
                       <div className="min-w-0">
-                        <div
-                          className={`text-sm font-semibold truncate ${
-                            isSelected ? 'text-indigo-900' : 'text-slate-900'
-                          }`}
-                        >
-                          {quiz.title}
+                        <div className="flex items-start justify-between gap-2">
+                          <div
+                            className={`text-sm font-semibold min-w-0 ${
+                              isSelected
+                                ? 'text-indigo-900 dark:text-indigo-200 leading-snug'
+                                : 'text-slate-900 dark:text-slate-100 truncate'
+                            }`}
+                          >
+                            {quiz.title}
+                          </div>
+                          {isSelected && (
+                            <span className="text-[11px] font-bold text-indigo-700 dark:text-indigo-300 whitespace-nowrap shrink-0 mt-0.5">
+                              {t.active}
+                            </span>
+                          )}
                         </div>
-                        <div className="text-xs text-slate-600 mt-0.5 tabular-nums truncate">
+                        <div className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 tabular-nums truncate">
                           {t.questionsCount(quiz.questions.length)}
                           {quiz.topic ? ` · ${quiz.topic}` : ''}
                         </div>
+                        {(quiz.classTag || isSelected) && (
+                          <div
+                            className={`mt-1.5 flex items-center gap-1.5 text-xs ${
+                              quiz.classTag
+                                ? 'font-semibold text-indigo-700 dark:text-indigo-300'
+                                : 'font-medium text-amber-700 dark:text-amber-300'
+                            }`}
+                          >
+                            <GraduationCap className="w-3.5 h-3.5 shrink-0 opacity-90" />
+                            <span className={isSelected ? 'leading-snug' : 'truncate'}>
+                              {t.classLabel}: {quiz.classTag || t.noClassTagFilter}
+                            </span>
+                          </div>
+                        )}
                       </div>
-                      {isSelected && (
-                        <span className="text-xs font-bold text-indigo-700 whitespace-nowrap shrink-0">
-                          {t.active}
-                        </span>
-                      )}
                     </button>
                   );
                 })}
@@ -597,7 +732,7 @@ export function QuizzesView({
             {!activeQuiz ? (
               <div className="glass-surface-strong rounded-3xl py-12 text-center space-y-2">
                 <FileText className="w-8 h-8 text-indigo-300 mx-auto" />
-                <p className="text-sm text-slate-600">{t.selectOrCreateQuiz}</p>
+                <p className="text-sm text-slate-600 dark:text-slate-300">{t.selectOrCreateQuiz}</p>
               </div>
             ) : (
               <>
@@ -615,7 +750,7 @@ export function QuizzesView({
                           })
                         }
                         aria-label={t.quizTitleLabel}
-                        className="w-full font-display text-xl font-bold text-slate-900 bg-transparent border border-transparent hover:border-white/80 focus:border-sky-500 focus:bg-white/80 rounded-lg px-2 py-0.5 -mx-2 focus:outline-none"
+                        className="w-full font-display text-xl font-bold text-slate-900 dark:text-slate-100 bg-transparent border border-transparent hover:border-white/80 focus:border-sky-500 focus:bg-white/80 rounded-lg px-2 py-0.5 -mx-2 focus:outline-none"
                       />
                       <input
                         type="text"
@@ -629,7 +764,7 @@ export function QuizzesView({
                           })
                         }
                         aria-label={t.notesOptionalLabel}
-                        className="w-full text-sm text-slate-600 bg-transparent border border-transparent hover:border-white/80 focus:border-sky-500 focus:bg-white/80 rounded-lg px-2 py-0.5 -mx-2 focus:outline-none"
+                        className="w-full text-sm text-slate-600 dark:text-slate-300 bg-transparent border border-transparent hover:border-white/80 focus:border-sky-500 focus:bg-white/80 rounded-lg px-2 py-0.5 -mx-2 focus:outline-none"
                       />
                     </div>
                     <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -656,7 +791,7 @@ export function QuizzesView({
                         onClick={() => onDuplicateQuiz(activeQuiz)}
                         title={t.duplicateQuiz}
                         aria-label={t.duplicateQuiz}
-                        className="btn-3d btn-3d-glass min-h-[42px] min-w-[42px] flex items-center justify-center text-slate-600 rounded-xl cursor-pointer"
+                        className="btn-3d btn-3d-glass min-h-[42px] min-w-[42px] flex items-center justify-center text-slate-600 dark:text-slate-300 rounded-xl cursor-pointer"
                       >
                         <Copy className="w-4 h-4" />
                       </button>
@@ -665,32 +800,54 @@ export function QuizzesView({
                         onClick={() => onDeleteQuiz(activeQuiz.id)}
                         title={t.deleteQuiz}
                         aria-label={t.deleteQuiz}
-                        className="btn-3d btn-3d-glass min-h-[42px] min-w-[42px] flex items-center justify-center text-slate-500 hover:text-red-600 rounded-xl cursor-pointer"
+                        className="btn-3d btn-3d-glass min-h-[42px] min-w-[42px] flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-red-600 rounded-xl cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
                   </div>
 
-                  {/* Topic tag & Shuffle toolbar */}
-                  <div className="pt-3 border-t border-white/70 flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex items-center gap-2">
-                      <Tag className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
-                      <input
-                        type="text"
-                        list="cardpulse-topics-list"
-                        value={activeQuiz.topic ?? ''}
-                        onChange={(e) =>
-                          onUpdateQuiz({
-                            ...activeQuiz,
-                            topic: e.target.value,
-                            updatedAt: new Date().toISOString(),
-                          })
-                        }
-                        placeholder={t.topicTagPlaceholder}
-                        aria-label={t.topicTagLabel}
-                        className="glass-input min-h-[34px] w-48 px-2.5 text-xs rounded-lg focus:outline-none"
-                      />
+                  {/* Class tag, Topic tag & Shuffle toolbar */}
+                  <div className="pt-3 border-t border-white/70 dark:border-white/12 flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                        <GraduationCap className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
+                        <span className="whitespace-nowrap">{t.classTagLabel}:</span>
+                        <input
+                          type="text"
+                          list="handsupclass-classes-list"
+                          value={activeQuiz.classTag ?? ''}
+                          onChange={(e) =>
+                            onUpdateQuiz({
+                              ...activeQuiz,
+                              classTag: e.target.value,
+                              updatedAt: new Date().toISOString(),
+                            })
+                          }
+                          placeholder={t.classTagPlaceholder}
+                          aria-label={t.classTagLabel}
+                          className="glass-input min-h-[34px] w-44 px-2.5 text-xs font-normal rounded-lg focus:outline-none"
+                        />
+                      </label>
+                      <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                        <Tag className="w-3.5 h-3.5 text-sky-500 shrink-0" />
+                        <span className="whitespace-nowrap">{t.topicTagLabel}:</span>
+                        <input
+                          type="text"
+                          list="cardpulse-topics-list"
+                          value={activeQuiz.topic ?? ''}
+                          onChange={(e) =>
+                            onUpdateQuiz({
+                              ...activeQuiz,
+                              topic: e.target.value,
+                              updatedAt: new Date().toISOString(),
+                            })
+                          }
+                          placeholder={t.topicTagPlaceholder}
+                          aria-label={t.topicTagLabel}
+                          className="glass-input min-h-[34px] w-36 px-2.5 text-xs font-normal rounded-lg focus:outline-none"
+                        />
+                      </label>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                       <button
@@ -751,7 +908,7 @@ export function QuizzesView({
                           <span className="text-sm font-bold text-indigo-900 font-display tabular-nums">
                             {t.questionN(idx + 1)}
                           </span>
-                          <div className="inline-flex items-center gap-1 border border-white/80 rounded-lg px-2 bg-white/60">
+                          <div className="inline-flex items-center gap-1 border border-white/80 dark:border-white/12 rounded-lg px-2 bg-white/60 dark:bg-slate-800/60">
                             <Tag className="w-3 h-3 text-indigo-500 shrink-0" />
                             <input
                               type="text"
@@ -765,7 +922,7 @@ export function QuizzesView({
                                 }))
                               }
                               aria-label={`${t.topicTagLabel} ${idx + 1}`}
-                              className="w-32 min-h-[28px] text-[11px] text-slate-700 bg-transparent focus:outline-none"
+                              className="w-32 min-h-[28px] text-[11px] text-slate-700 dark:text-slate-200 bg-transparent focus:outline-none"
                             />
                           </div>
                         </div>
@@ -782,7 +939,7 @@ export function QuizzesView({
                             onClick={() => handleMoveQuestion(idx, -1)}
                             disabled={idx === 0}
                             aria-label={`Move question ${idx + 1} up`}
-                            className="min-h-[36px] min-w-[36px] flex items-center justify-center text-slate-500 hover:text-slate-800 hover:bg-white/70 disabled:opacity-30 rounded-xl cursor-pointer"
+                            className="min-h-[36px] min-w-[36px] flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:text-slate-100 hover:bg-white/70 dark:hover:bg-white/10 disabled:opacity-30 rounded-xl cursor-pointer"
                           >
                             <ArrowUp className="w-4 h-4" />
                           </button>
@@ -791,7 +948,7 @@ export function QuizzesView({
                             onClick={() => handleMoveQuestion(idx, 1)}
                             disabled={idx === activeQuiz.questions.length - 1}
                             aria-label={`Move question ${idx + 1} down`}
-                            className="min-h-[36px] min-w-[36px] flex items-center justify-center text-slate-500 hover:text-slate-800 hover:bg-white/70 disabled:opacity-30 rounded-xl cursor-pointer"
+                            className="min-h-[36px] min-w-[36px] flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:text-slate-100 hover:bg-white/70 dark:hover:bg-white/10 disabled:opacity-30 rounded-xl cursor-pointer"
                           >
                             <ArrowDown className="w-4 h-4" />
                           </button>
@@ -816,7 +973,7 @@ export function QuizzesView({
                             prompt: e.target.value,
                           }))
                         }
-                        className="glass-input w-full p-3 text-sm text-slate-900 rounded-xl focus:outline-none resize-y"
+                        className="glass-input w-full p-3 text-sm text-slate-900 dark:text-slate-100 rounded-xl focus:outline-none resize-y"
                       />
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -828,7 +985,7 @@ export function QuizzesView({
                               className={`flex items-center gap-2 p-1.5 rounded-2xl border transition-all ${
                                 isCorrect
                                   ? 'border-emerald-400 bg-emerald-50/75 shadow-sm'
-                                  : 'border-white/80 bg-white/60'
+                                  : 'border-white/80 dark:border-white/12 bg-white/60 dark:bg-slate-800/60'
                               }`}
                             >
                               <button
@@ -845,7 +1002,7 @@ export function QuizzesView({
                                 className={`min-h-[38px] min-w-[38px] rounded-xl font-mono font-bold text-sm flex items-center justify-center gap-0.5 transition-all shrink-0 cursor-pointer ${
                                   isCorrect
                                     ? 'btn-3d btn-3d-emerald'
-                                    : 'bg-white/80 text-slate-700 hover:bg-white shadow-xs'
+                                    : 'bg-white/80 dark:bg-slate-800/60 text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-white/10 shadow-xs'
                                 }`}
                               >
                                 {isCorrect ? <Check className="w-4 h-4" /> : opt}
@@ -860,7 +1017,7 @@ export function QuizzesView({
                                     options: { ...q.options, [opt]: e.target.value },
                                   }))
                                 }
-                                className="flex-1 min-w-0 min-h-[38px] px-2 text-sm text-slate-900 bg-transparent focus:outline-none"
+                                className="flex-1 min-w-0 min-h-[38px] px-2 text-sm text-slate-900 dark:text-slate-100 bg-transparent focus:outline-none"
                               />
                               {isCorrect && (
                                 <span className="text-[11px] font-bold text-emerald-700 pr-2 whitespace-nowrap shrink-0">
@@ -878,7 +1035,7 @@ export function QuizzesView({
                 <button
                   type="button"
                   onClick={handleAddQuestion}
-                  className="glass-card-3d w-full min-h-[52px] border-dashed border-2 border-indigo-300/80 hover:border-indigo-500 hover:text-indigo-700 rounded-3xl text-sm font-bold text-slate-700 flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                  className="glass-card-3d w-full min-h-[52px] border-dashed border-2 border-indigo-300/80 hover:border-indigo-500 hover:text-indigo-700 rounded-3xl text-sm font-bold text-slate-700 dark:text-slate-200 flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
                   {t.addQuestion}
@@ -892,6 +1049,8 @@ export function QuizzesView({
       {showAiModal && (
         <AiQuizGeneratorModal
           hasActiveQuiz={Boolean(activeQuiz)}
+          classNames={allClassTags}
+          defaultClassTag={activeQuiz?.classTag || activeClassName || ''}
           onClose={() => setShowAiModal(false)}
           onGenerated={(payload, target) => {
             if (target === 'append' && activeQuiz) {
@@ -904,6 +1063,7 @@ export function QuizzesView({
               }));
               onUpdateQuiz({
                 ...activeQuiz,
+                classTag: activeQuiz.classTag || payload.classTag || undefined,
                 questions: [...activeQuiz.questions, ...newQuestions],
                 updatedAt: new Date().toISOString(),
               });

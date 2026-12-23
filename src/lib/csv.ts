@@ -60,7 +60,13 @@ export function exportQuizReportCsv(
   }
 
   // Summary row: class correct rate per question
-  const summaryRow: string[] = ['Summary', 'Class Correct (%)', '', '', ''];
+  const summaryRow: string[] = [
+    'Summary',
+    quiz.classTag ? `Class Correct (%) — ${quiz.classTag}` : 'Class Correct (%)',
+    '',
+    '',
+    '',
+  ];
   let totalCorrectAll = 0;
   let totalAnsweredAll = 0;
 
@@ -81,7 +87,7 @@ export function exportQuizReportCsv(
   const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
 
-  const slug = `${quiz.title}-${roster.name}`
+  const slug = `${quiz.title}-${quiz.classTag ? `${quiz.classTag}-` : ''}${roster.name}`
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '')

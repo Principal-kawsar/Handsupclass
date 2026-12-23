@@ -55,32 +55,32 @@ export function PWAInstallButton({ compact = false }: PWAInstallButtonProps) {
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-start justify-between gap-3">
-                <h3 className="font-display text-lg font-bold text-slate-900">
+                <h3 className="font-display text-lg font-bold text-slate-900 dark:text-slate-100">
                   {t.iosGuideTitle}
                 </h3>
                 <button
                   type="button"
                   onClick={() => setShowIOSGuide(false)}
                   aria-label="Close install instructions"
-                  className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-xl text-slate-500 hover:bg-white/70 hover:text-slate-900 cursor-pointer"
+                  className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-xl text-slate-500 dark:text-slate-400 hover:bg-white/70 dark:hover:bg-white/10 hover:text-slate-900 dark:text-slate-100 cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
-              <ol className="text-sm text-slate-700 space-y-2 list-decimal pl-5 leading-relaxed">
+              <ol className="text-sm text-slate-700 dark:text-slate-200 space-y-2 list-decimal pl-5 leading-relaxed">
                 <li>
                   {t.iosStep1Pre}
-                  <strong className="text-slate-900">{t.iosStep1Bold}</strong>
+                  <strong className="text-slate-900 dark:text-slate-100">{t.iosStep1Bold}</strong>
                   {t.iosStep1Post}
                 </li>
                 <li>
                   {t.iosStep2Pre}
-                  <strong className="text-slate-900">{t.iosStep2Bold}</strong>
+                  <strong className="text-slate-900 dark:text-slate-100">{t.iosStep2Bold}</strong>
                   {t.iosStep2Post}
                 </li>
                 <li>
                   {t.iosStep3Pre}
-                  <strong className="text-slate-900">{t.iosStep3Bold}</strong>
+                  <strong className="text-slate-900 dark:text-slate-100">{t.iosStep3Bold}</strong>
                   {t.iosStep3Post}
                 </li>
               </ol>

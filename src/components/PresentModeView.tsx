@@ -26,7 +26,7 @@ import {
   type Quiz,
   type RecordedResponse,
 } from '../types';
-import { playCelebrationChime, playTimerDone, playTimerTick } from '../lib/audio';
+import { playCelebrationChime, playRevealPop, playTimerDone, playTimerTick } from '../lib/audio';
 import { useLanguage } from '../lib/i18n';
 import { ConfettiBurst } from './ConfettiBurst';
 
@@ -35,6 +35,7 @@ interface PresentModeViewProps {
   activeQuiz: Quiz;
   activeQuestionIndex: number;
   questionResponses: Record<number, RecordedResponse>;
+  initialDark?: boolean;
   onChangeQuestionIndex: (index: number) => void;
   onClose: () => void;
 }
@@ -46,6 +47,7 @@ export function PresentModeView({
   activeQuiz,
   activeQuestionIndex,
   questionResponses,
+  initialDark = false,
   onChangeQuestionIndex,
   onClose,
 }: PresentModeViewProps) {
@@ -53,7 +55,7 @@ export function PresentModeView({
   const [showGraph, setShowGraph] = useState(false);
   const [revealAnswer, setRevealAnswer] = useState(false);
   const [showRosterStrip, setShowRosterStrip] = useState(true);
-  const [darkBoard, setDarkBoard] = useState(false);
+  const [darkBoard, setDarkBoard] = useState(initialDark);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
@@ -279,7 +281,12 @@ export function PresentModeView({
             Q{clampedIndex + 1} / {activeQuiz.questions.length}
           </span>
           <div className="min-w-0 hidden sm:block">
-            <div className="font-display text-sm font-bold truncate">{activeQuiz.title}</div>
+            <div className="font-display text-sm font-bold truncate">
+              {activeQuiz.title}
+              {activeQuiz.classTag && (
+                <span className={`font-semibold ${mutedText}`}> · {activeQuiz.classTag}</span>
+              )}
+            </div>
             {activeClass && (
               <div className={`text-xs truncate ${mutedText}`}>
                 {activeClass.name}
@@ -434,7 +441,9 @@ export function PresentModeView({
             return (
               <div
                 key={opt}
-                className={`relative overflow-hidden rounded-3xl border p-5 sm:p-6 transition-all duration-200 flex flex-col justify-between gap-4 ${cardStyle}`}
+                className={`relative overflow-hidden rounded-3xl border p-5 sm:p-6 transition-all duration-200 flex flex-col justify-between gap-4 ${cardStyle} ${
+                  highlightCorrect ? 'reveal-pop' : ''
+                }`}
               >
                 <div className="flex items-start gap-4 relative z-10">
                   <span
@@ -449,7 +458,7 @@ export function PresentModeView({
                       {question.options[opt] || t.optionPlaceholder(opt)}
                     </div>
                     {highlightCorrect && (
-                      <div className="text-xs sm:text-sm font-bold text-emerald-600 mt-1">
+                      <div className="text-xs sm:text-sm font-bold text-emerald-600 dark:text-emerald-300 mt-1">
                         {t.correctAnswerLabel(opt)}
                       </div>
                     )}
@@ -469,7 +478,7 @@ export function PresentModeView({
                       }`}
                     >
                       <div
-                        className={`h-full rounded-full transition-all duration-300 bg-gradient-to-r ${
+                        className={`h-full rounded-full bar-grow-reveal bg-gradient-to-r ${
                           highlightCorrect
                             ? 'from-emerald-400 to-teal-500'
                             : revealAnswer
@@ -582,6 +591,8 @@ export function PresentModeView({
                   if (stats.total > 0 && classAccuracyPct >= 60) {
                     setConfettiKey((k) => k + 1);
                     if (soundEnabled) playCelebrationChime();
+                  } else if (soundEnabled) {
+                    playRevealPop();
                   }
                 }
                 return next;

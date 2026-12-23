@@ -782,7 +782,7 @@ export function LiveScannerView({
             value={activeClass?.id ?? ''}
             onChange={(e) => onSelectClass(e.target.value)}
             aria-label="Active class"
-            className="min-h-[40px] max-w-[230px] px-3 text-sm font-medium text-slate-900 border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-sky-600 truncate"
+            className="min-h-[40px] max-w-[230px] px-3 text-sm font-medium text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-sky-600 truncate"
           >
             {classes.length === 0 && <option value="">{t.noClassesOption}</option>}
             {classes.map((c) => (
@@ -796,28 +796,28 @@ export function LiveScannerView({
             value={activeQuiz?.id ?? ''}
             onChange={(e) => onSelectQuiz(e.target.value)}
             aria-label={t.quizLabel}
-            className="min-h-[40px] max-w-[260px] px-3 text-sm font-medium text-slate-900 border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-sky-600 truncate"
+            className="min-h-[40px] max-w-[260px] px-3 text-sm font-medium text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-sky-600 truncate"
           >
             {quizzes.length === 0 && <option value="">{t.noQuizzesOption}</option>}
             {quizzes.map((q) => (
               <option key={q.id} value={q.id}>
-                {q.title}
+                {q.classTag ? `${q.title} · ${q.classTag}` : q.title}
               </option>
             ))}
           </select>
 
           {activeQuiz && activeQuiz.questions.length > 0 && (
-            <div className="inline-flex items-center border border-slate-200 rounded-lg bg-slate-50 overflow-hidden shrink-0">
+            <div className="inline-flex items-center border border-slate-200 dark:border-slate-700 rounded-lg bg-slate-50 overflow-hidden shrink-0">
               <button
                 type="button"
                 onClick={() => onChangeQuestionIndex(Math.max(0, activeQuestionIndex - 1))}
                 disabled={activeQuestionIndex === 0}
                 aria-label={t.previous}
-                className="min-h-[38px] min-w-[38px] flex items-center justify-center text-slate-600 hover:bg-slate-200/70 disabled:opacity-30 cursor-pointer"
+                className="min-h-[38px] min-w-[38px] flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 disabled:opacity-30 cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
-              <span className="px-2.5 text-xs font-mono font-semibold tabular-nums text-slate-800 whitespace-nowrap">
+              <span className="px-2.5 text-xs font-mono font-semibold tabular-nums text-slate-800 dark:text-slate-100 whitespace-nowrap">
                 Q{activeQuestionIndex + 1} / {activeQuiz.questions.length}
               </span>
               <button
@@ -829,7 +829,7 @@ export function LiveScannerView({
                 }
                 disabled={activeQuestionIndex >= activeQuiz.questions.length - 1}
                 aria-label={t.next}
-                className="min-h-[38px] min-w-[38px] flex items-center justify-center text-slate-600 hover:bg-slate-200/70 disabled:opacity-30 cursor-pointer"
+                className="min-h-[38px] min-w-[38px] flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 disabled:opacity-30 cursor-pointer"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -846,7 +846,7 @@ export function LiveScannerView({
             className={`inline-flex items-center gap-1.5 min-h-[40px] px-3.5 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
               revealAnswer
                 ? 'bg-emerald-600 border-emerald-600 text-white'
-                : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                : 'bg-white border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50'
             }`}
           >
             {revealAnswer ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
@@ -858,7 +858,7 @@ export function LiveScannerView({
             onClick={() => setSoundEnabled((v) => !v)}
             aria-label={soundEnabled ? 'Mute scan sound' : 'Enable scan sound'}
             title={soundEnabled ? 'Mute scan chime' : 'Enable scan chime'}
-            className="min-h-[40px] min-w-[40px] flex items-center justify-center border border-slate-200 rounded-lg bg-white hover:bg-slate-50 text-slate-700 cursor-pointer"
+            className="min-h-[40px] min-w-[40px] flex items-center justify-center border border-slate-200 dark:border-slate-700 rounded-lg bg-white hover:bg-slate-50 text-slate-700 dark:text-slate-200 cursor-pointer"
           >
             {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4 text-slate-400" />}
           </button>
@@ -870,8 +870,8 @@ export function LiveScannerView({
             title={hapticsEnabled ? 'Vibration ON' : 'Vibration OFF'}
             className={`min-h-[40px] min-w-[40px] flex items-center justify-center border rounded-lg transition-colors cursor-pointer ${
               hapticsEnabled
-                ? 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700'
-                : 'border-slate-200 bg-slate-50 text-slate-400'
+                ? 'border-slate-200 dark:border-slate-700 bg-white hover:bg-slate-50 text-slate-700 dark:text-slate-200'
+                : 'border-slate-200 dark:border-slate-700 bg-slate-50 text-slate-400'
             }`}
           >
             <Vibrate className="w-4 h-4" />
@@ -910,8 +910,8 @@ export function LiveScannerView({
                 onClick={() => setScanMode('camera')}
                 className={`inline-flex items-center gap-1.5 min-h-[36px] px-3 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                   scanMode === 'camera'
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white text-slate-900 dark:text-slate-100 shadow-xs'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:text-slate-100'
                 }`}
               >
                 <Camera className="w-3.5 h-3.5" />
@@ -922,8 +922,8 @@ export function LiveScannerView({
                 onClick={() => setScanMode('simulator')}
                 className={`inline-flex items-center gap-1.5 min-h-[36px] px-3 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                   scanMode === 'simulator'
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white text-slate-900 dark:text-slate-100 shadow-xs'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:text-slate-100'
                 }`}
               >
                 <RotateCw className="w-3.5 h-3.5" />
@@ -934,8 +934,8 @@ export function LiveScannerView({
                 onClick={() => setScanMode('photo')}
                 className={`inline-flex items-center gap-1.5 min-h-[36px] px-3 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                   scanMode === 'photo'
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white text-slate-900 dark:text-slate-100 shadow-xs'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:text-slate-100'
                 }`}
               >
                 <ImageUp className="w-3.5 h-3.5" />
@@ -943,9 +943,9 @@ export function LiveScannerView({
               </button>
             </div>
 
-            <div className="flex items-center gap-2 text-xs text-slate-600 tabular-nums">
+            <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 tabular-nums">
               <span>
-                {t.inFrame} <strong className="text-slate-900 font-mono">{liveCount}</strong>
+                {t.inFrame} <strong className="text-slate-900 dark:text-slate-100 font-mono">{liveCount}</strong>
               </span>
               {scanMode === 'camera' && (
                 <button
@@ -953,7 +953,7 @@ export function LiveScannerView({
                   onClick={() =>
                     setFacingMode((m) => (m === 'environment' ? 'user' : 'environment'))
                   }
-                  className="inline-flex items-center gap-1 min-h-[36px] px-2.5 border border-slate-200 bg-white hover:bg-slate-50 rounded-lg font-medium text-slate-700 cursor-pointer"
+                  className="inline-flex items-center gap-1 min-h-[36px] px-2.5 border border-slate-200 dark:border-slate-700 bg-white hover:bg-slate-50 rounded-lg font-medium text-slate-700 dark:text-slate-200 cursor-pointer"
                 >
                   <SwitchCamera className="w-3.5 h-3.5" />
                   {facingMode === 'environment' ? t.camRear : t.camFront}
@@ -963,7 +963,7 @@ export function LiveScannerView({
                 <button
                   type="button"
                   onClick={handleRandomizeSim}
-                  className="inline-flex items-center gap-1 min-h-[36px] px-2.5 border border-slate-200 bg-white hover:bg-slate-50 rounded-lg font-medium text-slate-700 cursor-pointer"
+                  className="inline-flex items-center gap-1 min-h-[36px] px-2.5 border border-slate-200 dark:border-slate-700 bg-white hover:bg-slate-50 rounded-lg font-medium text-slate-700 dark:text-slate-200 cursor-pointer"
                 >
                   <Shuffle className="w-3.5 h-3.5" />
                   {t.shuffleCards}
@@ -1091,10 +1091,10 @@ export function LiveScannerView({
 
           {/* Camera Hardware Controls: Torch & Zoom Slider */}
           {scanMode === 'camera' && cameraReady && (
-            <div className="bg-white border border-slate-200 rounded-xl px-4 py-2.5 flex flex-wrap items-center gap-4">
+            <div className="bg-white border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 flex flex-wrap items-center gap-4">
               <div className="flex items-center gap-2.5 flex-1 min-w-[180px]">
-                <ZoomIn className="w-4 h-4 text-slate-500 shrink-0" />
-                <label htmlFor="scanner-zoom" className="text-xs font-semibold text-slate-700 whitespace-nowrap">
+                <ZoomIn className="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0" />
+                <label htmlFor="scanner-zoom" className="text-xs font-semibold text-slate-700 dark:text-slate-200 whitespace-nowrap">
                   {t.zoomLabel}
                 </label>
                 <input
@@ -1107,7 +1107,7 @@ export function LiveScannerView({
                   onChange={(e) => void handleZoomChange(Number(e.target.value))}
                   className="flex-1 accent-sky-700 cursor-pointer"
                 />
-                <span className="text-xs font-mono font-semibold tabular-nums text-slate-800 w-9 text-right">
+                <span className="text-xs font-mono font-semibold tabular-nums text-slate-800 dark:text-slate-100 w-9 text-right">
                   {zoomLevel.toFixed(1)}×
                 </span>
                 {zoomLevel > zoomRange.min && (
@@ -1129,7 +1129,7 @@ export function LiveScannerView({
                   className={`inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-lg border text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                     torchOn
                       ? 'bg-amber-500 border-amber-500 text-white'
-                      : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                      : 'bg-white border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50'
                   }`}
                 >
                   {torchOn ? <Flashlight className="w-4 h-4" /> : <FlashlightOff className="w-4 h-4" />}
@@ -1153,15 +1153,15 @@ export function LiveScannerView({
             const shown = showAllMissing ? missing : missing.slice(0, 6);
             const remaining = missing.length - shown.length;
             return (
-              <div className="bg-white border border-slate-200 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+              <div className="bg-white border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs">
-                  <span className="font-semibold text-slate-900 tabular-nums">
+                  <span className="font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
                     {t.missingLabel(missing.length)}
                   </span>
-                  <span className="text-slate-600">
+                  <span className="text-slate-600 dark:text-slate-300">
                     {shown.map((s, idx) => (
                       <span key={s.id}>
-                        <span className="font-mono text-slate-500">#{String(s.cardNumber).padStart(2, '0')}</span>{' '}
+                        <span className="font-mono text-slate-500 dark:text-slate-400">#{String(s.cardNumber).padStart(2, '0')}</span>{' '}
                         {s.name.split(' ')[0]}
                         {idx < shown.length - 1 ? ', ' : ''}
                       </span>
@@ -1186,9 +1186,9 @@ export function LiveScannerView({
 
           {/* Contextual Controls beneath Viewport */}
           {scanMode === 'simulator' && (
-            <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3">
+            <div className="bg-white border border-slate-200 dark:border-slate-700 rounded-xl p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-xs text-slate-600">
+                <p className="text-xs text-slate-600 dark:text-slate-300">
                   {t.simBenchNote}
                 </p>
               </div>
@@ -1200,7 +1200,7 @@ export function LiveScannerView({
                       key={vc.cardNumber}
                       type="button"
                       onClick={() => handleRotateSimCard(idx)}
-                      className="flex items-center justify-between gap-2 min-h-[42px] px-3 bg-slate-50 hover:bg-sky-50 border border-slate-200 hover:border-sky-300 rounded-lg text-xs font-medium text-slate-800 transition-colors cursor-pointer"
+                      className="flex items-center justify-between gap-2 min-h-[42px] px-3 bg-slate-50 hover:bg-sky-50 border border-slate-200 dark:border-slate-700 hover:border-sky-300 rounded-lg text-xs font-medium text-slate-800 dark:text-slate-100 transition-colors cursor-pointer"
                     >
                       <span className="truncate">
                         #{vc.cardNumber} {name}
@@ -1216,8 +1216,8 @@ export function LiveScannerView({
           )}
 
           {scanMode === 'photo' && photoStatus && (
-            <div className="bg-white border border-slate-200 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
-              <p className="text-xs text-slate-700">{photoStatus}</p>
+            <div className="bg-white border border-slate-200 dark:border-slate-700 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-xs text-slate-700 dark:text-slate-200">{photoStatus}</p>
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
@@ -1233,10 +1233,18 @@ export function LiveScannerView({
             <div className="glass-surface-strong rounded-3xl p-5 space-y-4">
               <div className="flex items-start justify-between gap-4">
                 <div className="space-y-1">
-                  <div className="text-xs font-semibold text-slate-500 tabular-nums">
-                    {t.questionOf(activeQuestionIndex + 1, activeQuiz?.questions.length ?? 0)}
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
+                    <span>{t.questionOf(activeQuestionIndex + 1, activeQuiz?.questions.length ?? 0)}</span>
+                    {activeQuiz?.classTag && (
+                      <>
+                        <span aria-hidden="true" className="opacity-50">·</span>
+                        <span className="text-indigo-700 dark:text-indigo-300 font-semibold">
+                          {activeQuiz.classTag}
+                        </span>
+                      </>
+                    )}
                   </div>
-                  <h2 className="font-display text-lg font-bold text-slate-900 leading-snug">
+                  <h2 className="font-display text-lg font-bold text-slate-900 dark:text-slate-100 leading-snug">
                     {currentQuestion.prompt || t.untitledQuestion}
                   </h2>
                 </div>
@@ -1250,14 +1258,14 @@ export function LiveScannerView({
                       className={`flex items-center gap-3 px-3.5 py-2.5 rounded-lg border text-sm ${
                         isCorrect
                           ? 'border-emerald-500 bg-emerald-50/70 text-emerald-950'
-                          : 'border-slate-200 bg-slate-50/50 text-slate-800'
+                          : 'border-slate-200 dark:border-slate-700 bg-slate-50/50 text-slate-800 dark:text-slate-100'
                       }`}
                     >
                       <span
                         className={`w-7 h-7 rounded-md font-mono font-bold text-xs flex items-center justify-center shrink-0 ${
                           isCorrect
                             ? 'bg-emerald-600 text-white'
-                            : 'bg-white border border-slate-200 text-slate-700'
+                            : 'bg-white border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
                         }`}
                       >
                         {isCorrect ? <Check className="w-4 h-4" /> : opt}
@@ -1276,7 +1284,7 @@ export function LiveScannerView({
               </div>
             </div>
           ) : (
-            <div className="bg-white border border-slate-200 rounded-xl p-5 text-sm text-slate-600">
+            <div className="bg-white border border-slate-200 dark:border-slate-700 rounded-xl p-5 text-sm text-slate-600 dark:text-slate-300">
               {t.selectQuizWithQuestion}
             </div>
           )}
@@ -1288,10 +1296,10 @@ export function LiveScannerView({
           <div className="glass-surface-strong rounded-3xl p-5 space-y-4">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <h2 className="font-display text-base font-bold text-slate-900">
+                <h2 className="font-display text-base font-bold text-slate-900 dark:text-slate-100">
                   {t.liveResponsesTitle}
                 </h2>
-                <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
                   {t.scannedCountLine(distribution.total, rosterCount || '—')}
                   {revealAnswer && distribution.total > 0 && (
                     <>
@@ -1308,7 +1316,7 @@ export function LiveScannerView({
                 onClick={onClearQuestionResponses}
                 disabled={distribution.total === 0}
                 title="Clear answers for this question"
-                className="inline-flex items-center gap-1 min-h-[34px] px-2.5 text-xs font-medium text-slate-600 hover:text-red-600 hover:bg-red-50 disabled:opacity-30 rounded-lg transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1 min-h-[34px] px-2.5 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-red-600 hover:bg-red-50 disabled:opacity-30 rounded-lg transition-colors cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 {t.reset}
@@ -1330,7 +1338,7 @@ export function LiveScannerView({
                 return (
                   <div key={opt} className="space-y-1">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-mono font-bold text-slate-900 flex items-center gap-1.5">
+                      <span className="font-mono font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
                         {opt}
                         {isCorrect && (
                           <span className="inline-flex items-center gap-0.5 text-emerald-700 font-sans font-semibold text-[11px]">
@@ -1339,7 +1347,7 @@ export function LiveScannerView({
                           </span>
                         )}
                       </span>
-                      <span className="font-mono tabular-nums text-slate-600">
+                      <span className="font-mono tabular-nums text-slate-600 dark:text-slate-300">
                         {count} ({pct}%)
                       </span>
                     </div>
@@ -1358,14 +1366,14 @@ export function LiveScannerView({
           {/* Student Scan Roster Checklist */}
           <div className="glass-surface-strong rounded-3xl p-5 space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="font-display text-base font-bold text-slate-900">
+              <h2 className="font-display text-base font-bold text-slate-900 dark:text-slate-100">
                 {t.classChecklistTitle}
               </h2>
-              <span className="text-xs text-slate-500">{t.tapToEdit}</span>
+              <span className="text-xs text-slate-500 dark:text-slate-400">{t.tapToEdit}</span>
             </div>
 
             {studentsSorted.length === 0 ? (
-              <p className="text-xs text-slate-500 py-4 text-center">
+              <p className="text-xs text-slate-500 dark:text-slate-400 py-4 text-center">
                 {t.noStudentsInRoster}
               </p>
             ) : (
@@ -1376,7 +1384,7 @@ export function LiveScannerView({
                     rec && currentQuestion ? rec.answer === currentQuestion.correctAnswer : false;
 
                   let cardClasses =
-                    'bg-slate-50 border-slate-200 text-slate-600 hover:border-slate-300';
+                    'bg-slate-50 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-slate-300';
                   if (rec && !revealAnswer) {
                     cardClasses = 'bg-amber-50 border-amber-300 text-amber-950';
                   } else if (rec && revealAnswer && isCorrect) {
@@ -1420,19 +1428,28 @@ export function LiveScannerView({
                       </button>
 
                       {editingCard === stu.cardNumber && (
-                        <div className="mt-1 p-1.5 bg-white border border-slate-300 rounded-lg shadow-md flex items-center gap-1 z-10 relative">
+                        <div className="mt-1 p-1.5 bg-white dark:bg-slate-800 border border-slate-300 rounded-lg shadow-md flex items-center gap-1 z-10 relative">
                           {ANSWER_OPTIONS.map((opt) => (
                             <button
                               key={opt}
                               type="button"
                               onClick={() => {
                                 onRecordResponse(stu.cardNumber, opt, 'manual');
+                                if (soundEnabled && currentQuestion) {
+                                  playScanChime(
+                                    revealAnswer
+                                      ? opt === currentQuestion.correctAnswer
+                                        ? 'correct'
+                                        : 'incorrect'
+                                      : 'captured'
+                                  );
+                                }
                                 setEditingCard(null);
                               }}
                               className={`flex-1 min-h-[34px] rounded text-xs font-mono font-bold cursor-pointer ${
                                 rec?.answer === opt
                                   ? 'bg-slate-900 text-white'
-                                  : 'bg-slate-100 hover:bg-slate-200 text-slate-800'
+                                  : 'bg-slate-100 hover:bg-slate-200 text-slate-800 dark:text-slate-100'
                               }`}
                             >
                               {opt}
@@ -1446,7 +1463,7 @@ export function LiveScannerView({
                                 setEditingCard(null);
                               }}
                               aria-label="Clear answer"
-                              className="min-h-[34px] min-w-[30px] flex items-center justify-center rounded text-slate-500 hover:text-red-600 hover:bg-red-50 cursor-pointer"
+                              className="min-h-[34px] min-w-[30px] flex items-center justify-center rounded text-slate-500 dark:text-slate-400 hover:text-red-600 hover:bg-red-50 cursor-pointer"
                             >
                               <X className="w-3.5 h-3.5" />
                             </button>

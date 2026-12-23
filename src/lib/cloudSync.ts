@@ -161,6 +161,10 @@ function buildQuizPayload(userId: string, quiz: Quiz, isCreate: boolean) {
   if (topic !== undefined) {
     payload.topic = topic;
   }
+  const classTag = clampStr(quiz.classTag?.trim(), 120);
+  if (classTag !== undefined) {
+    payload.classTag = classTag;
+  }
   if (isCreate) {
     payload.ownerId = userId;
     payload.createdAt = serverTimestamp();
@@ -255,6 +259,7 @@ export function subscribeToCloudSync(
             description:
               typeof d.description === 'string' && d.description ? d.description : undefined,
             topic: typeof d.topic === 'string' && d.topic ? d.topic : undefined,
+            classTag: typeof d.classTag === 'string' && d.classTag ? d.classTag : undefined,
             questions: Array.isArray(d.questions) ? (d.questions as Question[]) : [],
             createdAt: tsToIso(d.createdAt),
             updatedAt: tsToIso(d.updatedAt),

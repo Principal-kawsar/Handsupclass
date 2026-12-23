@@ -102,10 +102,10 @@ export function CardGeneratorView({ activeClass }: CardGeneratorViewProps) {
       <div className="no-print glass-surface-strong rounded-3xl p-5 sm:p-6 space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h1 className="font-display text-2xl font-bold tracking-tight bg-gradient-to-r from-indigo-700 via-sky-700 to-teal-600 bg-clip-text text-transparent">
+            <h1 className="font-display text-2xl font-bold tracking-tight bg-gradient-to-r from-indigo-700 via-sky-700 to-teal-600 dark:from-indigo-300 dark:via-sky-300 dark:to-teal-300 bg-clip-text text-transparent">
               {t.cardGenTitle}
             </h1>
-            <p className="text-sm text-slate-600 mt-1 tabular-nums">
+            <p className="text-sm text-slate-600 dark:text-slate-300 mt-1 tabular-nums">
               {t.cardGenSubtitle(cardNumbers.length, pages.length)}
             </p>
           </div>
@@ -119,10 +119,10 @@ export function CardGeneratorView({ activeClass }: CardGeneratorViewProps) {
           </button>
         </div>
 
-        <div className="pt-4 border-t border-white/70 grid grid-cols-1 md:grid-cols-12 gap-5 items-end">
+        <div className="pt-4 border-t border-white/70 dark:border-white/12 grid grid-cols-1 md:grid-cols-12 gap-5 items-end">
           {/* Card Range */}
           <div className="md:col-span-5 space-y-2">
-            <label className="block text-xs font-semibold text-slate-700">
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
               {t.cardRangeLabel}
             </label>
             <div className="flex flex-wrap items-center gap-2">
@@ -140,7 +140,7 @@ export function CardGeneratorView({ activeClass }: CardGeneratorViewProps) {
                   aria-label="From card number"
                   className="glass-input w-20 min-h-[42px] px-3 text-sm font-mono tabular-nums rounded-xl focus:outline-none"
                 />
-                <span className="text-sm text-slate-500">{t.to}</span>
+                <span className="text-sm text-slate-500 dark:text-slate-400">{t.to}</span>
                 <input
                   type="number"
                   min={fromCard}
@@ -155,7 +155,7 @@ export function CardGeneratorView({ activeClass }: CardGeneratorViewProps) {
                 />
               </div>
 
-              <div className="flex flex-wrap items-center gap-1 p-1 bg-white/55 border border-white/80 rounded-xl shadow-inner">
+              <div className="flex flex-wrap items-center gap-1 p-1 bg-white/55 dark:bg-slate-800/60 border border-white/80 dark:border-white/12 rounded-xl shadow-inner">
                 {activeClass && activeClass.students.length > 0 && (
                   <button
                     type="button"
@@ -164,7 +164,7 @@ export function CardGeneratorView({ activeClass }: CardGeneratorViewProps) {
                       fromCard === 1 &&
                       toCard === Math.min(TOTAL_CARDS, Math.max(...activeClass.students.map((s) => s.cardNumber)))
                         ? 'bg-gradient-to-r from-indigo-600 to-sky-600 text-white shadow-sm'
-                        : 'text-slate-700 hover:bg-white'
+                        : 'text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-white/10'
                     }`}
                   >
                     {t.presetActiveClass}
@@ -187,7 +187,7 @@ export function CardGeneratorView({ activeClass }: CardGeneratorViewProps) {
                       className={`px-2.5 py-1.5 text-xs font-semibold rounded-lg transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                         isActive
                           ? 'bg-gradient-to-r from-indigo-600 to-sky-600 text-white shadow-sm'
-                          : 'text-slate-700 hover:bg-white'
+                          : 'text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-white/10'
                       }`}
                     >
                       {p.label}
@@ -200,17 +200,17 @@ export function CardGeneratorView({ activeClass }: CardGeneratorViewProps) {
 
           {/* Layout per page */}
           <div className="md:col-span-3 space-y-2">
-            <label className="block text-xs font-semibold text-slate-700">
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
               {t.a4LayoutLabel}
             </label>
-            <div className="flex items-center gap-1 p-1 bg-white/55 border border-white/80 rounded-xl shadow-inner">
+            <div className="flex items-center gap-1 p-1 bg-white/55 dark:bg-slate-800/60 border border-white/80 dark:border-white/12 rounded-xl shadow-inner">
               <button
                 type="button"
                 onClick={() => setCardsPerPage(2)}
                 className={`flex-1 min-h-[34px] px-3 text-xs font-semibold rounded-lg transition-all whitespace-nowrap cursor-pointer ${
                   cardsPerPage === 2
                     ? 'bg-gradient-to-r from-indigo-600 to-sky-600 text-white shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:text-slate-100 hover:bg-white/60 dark:hover:bg-white/10'
                 }`}
               >
                 {t.twoPerPage}
@@ -221,7 +221,7 @@ export function CardGeneratorView({ activeClass }: CardGeneratorViewProps) {
                 className={`flex-1 min-h-[34px] px-3 text-xs font-semibold rounded-lg transition-all whitespace-nowrap cursor-pointer ${
                   cardsPerPage === 4
                     ? 'bg-gradient-to-r from-indigo-600 to-sky-600 text-white shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:text-slate-100 hover:bg-white/60 dark:hover:bg-white/10'
                 }`}
               >
                 {t.fourPerPage}
@@ -231,7 +231,7 @@ export function CardGeneratorView({ activeClass }: CardGeneratorViewProps) {
 
           {/* Display options */}
           <div className="md:col-span-4 flex flex-wrap items-center gap-x-5 gap-y-2 pb-2">
-            <label className="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer select-none">
+            <label className="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-200 cursor-pointer select-none">
               <input
                 type="checkbox"
                 checked={showStudentNames}
@@ -240,7 +240,7 @@ export function CardGeneratorView({ activeClass }: CardGeneratorViewProps) {
               />
               {t.showStudentNames}
             </label>
-            <label className="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer select-none">
+            <label className="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-200 cursor-pointer select-none">
               <input
                 type="checkbox"
                 checked={showCutLines}
@@ -253,12 +253,12 @@ export function CardGeneratorView({ activeClass }: CardGeneratorViewProps) {
         </div>
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-          <p className="text-xs text-slate-600">
+          <p className="text-xs text-slate-600 dark:text-slate-300">
             {t.printingTip}
           </p>
           {pages.length > 1 && (
             <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 shrink-0 max-w-full">
-              <span className="text-[11px] font-semibold text-slate-500 whitespace-nowrap mr-0.5">
+              <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 whitespace-nowrap mr-0.5">
                 {t.jumpToSheetLabel}
               </span>
               {pages.map((_, idx) => (
@@ -266,7 +266,7 @@ export function CardGeneratorView({ activeClass }: CardGeneratorViewProps) {
                   key={`jump-${idx}`}
                   type="button"
                   onClick={() => scrollToSheet(idx)}
-                  className="min-w-[30px] h-7 px-2 text-xs font-mono font-bold tabular-nums rounded-lg bg-white/75 hover:bg-indigo-600 hover:text-white text-indigo-700 border border-white/90 shadow-xs transition-colors cursor-pointer shrink-0"
+                  className="min-w-[30px] h-7 px-2 text-xs font-mono font-bold tabular-nums rounded-lg bg-white/75 dark:bg-slate-800/60 hover:bg-indigo-600 hover:text-white text-indigo-700 border border-white/90 dark:border-white/12 shadow-xs transition-colors cursor-pointer shrink-0"
                 >
                   {idx + 1}
                 </button>
@@ -285,7 +285,7 @@ export function CardGeneratorView({ activeClass }: CardGeneratorViewProps) {
             className="print-sheet scroll-mt-24 mx-auto bg-white border border-white/90 shadow-xl shadow-indigo-900/10 rounded-2xl print:rounded-none p-5 sm:p-8 w-full max-w-[794px]"
           >
             {/* Subtle page header visible only in screen preview */}
-            <div className="no-print flex items-center justify-between mb-4 pb-3 border-b border-slate-100 text-xs text-slate-500">
+            <div className="no-print flex items-center justify-between mb-4 pb-3 border-b border-slate-100 text-xs text-slate-500 dark:text-slate-400">
               <span className="tabular-nums">
                 {t.sheetHeader(sheetIdx + 1, pages.length)}
               </span>
@@ -320,7 +320,7 @@ export function CardGeneratorView({ activeClass }: CardGeneratorViewProps) {
                       studentName={studentName}
                       showCutBorder={showCutLines}
                     />
-                    <span className="no-print mt-1.5 flex items-center justify-between text-xs text-slate-500 group-hover:text-sky-700 transition-colors">
+                    <span className="no-print mt-1.5 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 group-hover:text-sky-700 transition-colors">
                       <span className="font-mono tabular-nums">
                         {t.card} #{String(cardNum).padStart(2, '0')}
                         {studentName ? ` · ${studentName}` : ''}
@@ -349,10 +349,10 @@ export function CardGeneratorView({ activeClass }: CardGeneratorViewProps) {
           >
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h2 className="font-display text-lg font-bold text-slate-900">
+                <h2 className="font-display text-lg font-bold text-slate-900 dark:text-slate-100">
                   {t.card} #{String(inspectedCard).padStart(2, '0')}
                 </h2>
-                <p className="text-sm text-slate-600">
+                <p className="text-sm text-slate-600 dark:text-slate-300">
                   {studentByCard.get(inspectedCard) ?? t.unassignedCard}
                   <span className="mx-1.5 text-slate-400" aria-hidden="true">·</span>
                   {t.answerPointingUp} <strong className="text-indigo-700 font-mono">{inspectAnswer}</strong>
@@ -362,7 +362,7 @@ export function CardGeneratorView({ activeClass }: CardGeneratorViewProps) {
                 type="button"
                 onClick={() => setInspectedCard(null)}
                 aria-label={t.done}
-                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl text-slate-500 hover:bg-white/70 hover:text-slate-900 cursor-pointer"
+                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl text-slate-500 dark:text-slate-400 hover:bg-white/70 dark:hover:bg-white/10 hover:text-slate-900 dark:text-slate-100 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -381,11 +381,11 @@ export function CardGeneratorView({ activeClass }: CardGeneratorViewProps) {
             </div>
 
             <div className="space-y-2">
-              <div className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+              <div className="text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
                 <RotateCw className="w-3.5 h-3.5 text-indigo-600" />
                 {t.previewHoldUp}
               </div>
-              <div className="grid grid-cols-4 gap-2 p-1 bg-white/55 border border-white/80 rounded-xl shadow-inner">
+              <div className="grid grid-cols-4 gap-2 p-1 bg-white/55 dark:bg-slate-800/60 border border-white/80 dark:border-white/12 rounded-xl shadow-inner">
                 {(['A', 'B', 'C', 'D'] as AnswerOption[]).map((opt) => (
                   <button
                     key={opt}
@@ -394,7 +394,7 @@ export function CardGeneratorView({ activeClass }: CardGeneratorViewProps) {
                     className={`min-h-[42px] rounded-lg text-sm font-bold font-mono transition-all cursor-pointer ${
                       inspectAnswer === opt
                         ? 'btn-3d btn-3d-primary'
-                        : 'text-slate-700 hover:bg-white/80'
+                        : 'text-slate-700 dark:text-slate-200 hover:bg-white/80 dark:hover:bg-white/10'
                     }`}
                   >
                     {opt}

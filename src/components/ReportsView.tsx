@@ -4,6 +4,7 @@ import {
   ArrowUpDown,
   Check,
   Download,
+  GraduationCap,
   Printer,
   RotateCcw,
   ScanLine,
@@ -239,13 +240,13 @@ export function ReportsView({
             <h1 className="font-display text-2xl font-bold text-black">
               {t.printReportTitle}
             </h1>
-            <p className="text-sm text-slate-700 mt-1">
+            <p className="text-sm text-slate-700 dark:text-slate-200 mt-1">
               {reportView === 'single'
-                ? `${activeClass?.name ?? ''} · ${activeQuiz?.title ?? ''}`
+                ? `${activeClass?.name ?? ''} · ${activeQuiz?.title ?? ''}${activeQuiz?.classTag ? ` (${activeQuiz.classTag})` : ''}`
                 : `${activeClass?.name ?? ''} · ${t.printReportMultiSub}`}
             </p>
           </div>
-          <div className="text-right text-xs text-slate-600 font-mono">
+          <div className="text-right text-xs text-slate-600 dark:text-slate-300 font-mono">
             <div>{t.printDateLabel} {new Date().toLocaleDateString()}</div>
             {reportView === 'single' && reportData.totalResponses > 0 && (
               <div>{t.printOverallLabel} {reportData.overallAccuracy}%</div>
@@ -257,10 +258,10 @@ export function ReportsView({
       {/* Header & Actions */}
       <div className="no-print flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
             {t.reportsTitle}
           </h1>
-          <p className="text-sm text-slate-600 mt-1">
+          <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
             {t.reportsSubtitle}
           </p>
         </div>
@@ -288,7 +289,7 @@ export function ReportsView({
             <button
               type="button"
               onClick={() => setConfirmClear(true)}
-              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 border border-slate-200 hover:border-red-200 hover:bg-red-50 text-slate-600 hover:text-red-700 text-sm font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 border border-slate-200 dark:border-slate-700 hover:border-red-200 hover:bg-red-50 text-slate-600 dark:text-slate-300 hover:text-red-700 text-sm font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer"
             >
               <Trash2 className="w-4 h-4" />
               {t.clearData}
@@ -310,7 +311,7 @@ export function ReportsView({
               <button
                 type="button"
                 onClick={() => setConfirmClear(false)}
-                className="min-h-[34px] px-2 text-xs text-slate-700 hover:text-slate-900 cursor-pointer"
+                className="min-h-[34px] px-2 text-xs text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:text-slate-100 cursor-pointer"
               >
                 {t.cancel}
               </button>
@@ -323,14 +324,14 @@ export function ReportsView({
       <div className="no-print glass-surface rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-2">
-            <label htmlFor="report-class" className="text-xs font-semibold text-slate-600">
+            <label htmlFor="report-class" className="text-xs font-semibold text-slate-600 dark:text-slate-300">
               {t.classLabel}
             </label>
             <select
               id="report-class"
               value={activeClass?.id ?? ''}
               onChange={(e) => onSelectClass(e.target.value)}
-              className="glass-input min-h-[40px] max-w-[240px] px-3 text-sm font-medium text-slate-900 rounded-xl focus:outline-none truncate"
+              className="glass-input min-h-[40px] max-w-[240px] px-3 text-sm font-medium text-slate-900 dark:text-slate-100 rounded-xl focus:outline-none truncate"
             >
               {classes.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -342,21 +343,27 @@ export function ReportsView({
 
           {reportView === 'single' && (
             <div className="flex items-center gap-2">
-              <label htmlFor="report-quiz" className="text-xs font-semibold text-slate-600">
+              <label htmlFor="report-quiz" className="text-xs font-semibold text-slate-600 dark:text-slate-300">
                 {t.quizLabel}
               </label>
               <select
                 id="report-quiz"
                 value={activeQuiz?.id ?? ''}
                 onChange={(e) => onSelectQuiz(e.target.value)}
-                className="glass-input min-h-[40px] max-w-[280px] px-3 text-sm font-medium text-slate-900 rounded-xl focus:outline-none truncate"
+                className="glass-input min-h-[40px] max-w-[280px] px-3 text-sm font-medium text-slate-900 dark:text-slate-100 rounded-xl focus:outline-none truncate"
               >
                 {quizzes.map((q) => (
                   <option key={q.id} value={q.id}>
-                    {q.title}
+                    {q.classTag ? `${q.title} · ${q.classTag}` : q.title}
                   </option>
                 ))}
               </select>
+              {activeQuiz?.classTag && (
+                <span className="hidden md:inline-flex items-center gap-1 text-xs font-semibold text-indigo-700 dark:text-indigo-300 whitespace-nowrap">
+                  <GraduationCap className="w-3.5 h-3.5 shrink-0" />
+                  {activeQuiz.classTag}
+                </span>
+              )}
             </div>
           )}
         </div>
@@ -367,8 +374,8 @@ export function ReportsView({
             onClick={() => setReportView('single')}
             className={`min-h-[34px] px-3 text-xs font-semibold rounded-lg transition-all whitespace-nowrap cursor-pointer ${
               reportView === 'single'
-                ? 'bg-white text-slate-900 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white dark:bg-slate-800/80 text-slate-900 dark:text-slate-100 shadow-sm'
+                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:text-slate-100'
             }`}
           >
             {t.singleQuiz}
@@ -378,8 +385,8 @@ export function ReportsView({
             onClick={() => setReportView('progress')}
             className={`min-h-[34px] px-3 text-xs font-semibold rounded-lg transition-all whitespace-nowrap cursor-pointer ${
               reportView === 'progress'
-                ? 'bg-white text-slate-900 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white dark:bg-slate-800/80 text-slate-900 dark:text-slate-100 shadow-sm'
+                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:text-slate-100'
             }`}
           >
             {t.multiQuizProgress}
@@ -412,10 +419,10 @@ export function ReportsView({
         <section className="glass-surface-strong rounded-3xl overflow-hidden">
           <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
             <div>
-              <h2 className="font-display text-lg font-bold text-slate-900">
+              <h2 className="font-display text-lg font-bold text-slate-900 dark:text-slate-100">
                 {t.progressTitle}
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
                 {t.progressSubtitle(progressData.assessedQuizzes.length, activeClass?.name ?? '')}
               </p>
             </div>
@@ -423,7 +430,7 @@ export function ReportsView({
 
           {progressData.assessedQuizzes.length === 0 ? (
             <div className="p-8 text-center space-y-2">
-              <p className="text-sm font-medium text-slate-700">
+              <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
                 {t.noQuizzesAssessedYet}
               </p>
               <button
@@ -439,12 +446,17 @@ export function ReportsView({
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50/70 text-xs font-semibold text-slate-600">
+                  <tr className="border-b border-slate-200 dark:border-slate-700 bg-slate-50/70 text-xs font-semibold text-slate-600 dark:text-slate-300">
                     <th className="py-3 pl-5 pr-3 w-20">{t.card}</th>
                     <th className="py-3 px-3 min-w-[160px]">{t.student}</th>
                     {progressData.assessedQuizzes.map((q) => (
-                      <th key={q.id} className="py-3 px-3 text-center max-w-[150px] truncate">
-                        {q.title}
+                      <th key={q.id} className="py-3 px-3 text-center max-w-[160px]">
+                        <div className="truncate">{q.title}</div>
+                        {q.classTag && (
+                          <div className="text-[11px] font-medium text-indigo-700 dark:text-indigo-300 truncate mt-0.5">
+                            {q.classTag}
+                          </div>
+                        )}
                       </th>
                     ))}
                     <th className="py-3 pl-3 pr-5 text-right whitespace-nowrap">{t.colAverage}</th>
@@ -453,10 +465,10 @@ export function ReportsView({
                 <tbody className="divide-y divide-slate-100 text-sm">
                   {progressData.rows.map((row) => (
                     <tr key={row.student.id} className="hover:bg-slate-50/60">
-                      <td className="py-3 pl-5 pr-3 font-mono text-xs font-semibold text-slate-500 tabular-nums">
+                      <td className="py-3 pl-5 pr-3 font-mono text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
                         #{String(row.student.cardNumber).padStart(2, '0')}
                       </td>
-                      <td className="py-3 px-3 font-medium text-slate-900">{row.student.name}</td>
+                      <td className="py-3 px-3 font-medium text-slate-900 dark:text-slate-100">{row.student.name}</td>
                       {row.perQuiz.map((pq) => (
                         <td key={pq.quizId} className="py-3 px-3 text-center font-mono text-xs tabular-nums">
                           {pq.accuracy === null ? (
@@ -508,37 +520,37 @@ export function ReportsView({
       {/* Overall Summary Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="glass-card-3d rounded-3xl p-5">
-          <div className="text-xs font-semibold text-indigo-700">{t.classAccuracy}</div>
-          <div className="font-display text-3xl font-extrabold bg-gradient-to-r from-indigo-600 to-sky-600 bg-clip-text text-transparent tabular-nums mt-1">
+          <div className="text-xs font-semibold text-indigo-700 dark:text-indigo-300">{t.classAccuracy}</div>
+          <div className="font-display text-3xl font-extrabold bg-gradient-to-r from-indigo-600 to-sky-600 dark:from-indigo-300 dark:to-sky-300 bg-clip-text text-transparent tabular-nums mt-1">
             {reportData.totalResponses > 0 ? `${reportData.overallAccuracy}%` : '—'}
           </div>
-          <div className="text-xs text-slate-600 mt-1 tabular-nums">
+          <div className="text-xs text-slate-600 dark:text-slate-300 mt-1 tabular-nums">
             {t.ofCorrect(reportData.totalCorrect, reportData.totalResponses)}
           </div>
         </div>
         <div className="glass-card-3d rounded-3xl p-5">
-          <div className="text-xs font-semibold text-emerald-700">{t.studentsRecorded}</div>
-          <div className="font-display text-3xl font-extrabold bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent tabular-nums mt-1">
+          <div className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">{t.studentsRecorded}</div>
+          <div className="font-display text-3xl font-extrabold bg-gradient-to-r from-emerald-600 to-teal-600 dark:from-emerald-300 dark:to-teal-300 bg-clip-text text-transparent tabular-nums mt-1">
             {reportData.participatingStudents}
             <span className="text-lg font-medium text-slate-400">
               {' '}/ {activeClass?.students.length ?? 0}
             </span>
           </div>
-          <div className="text-xs text-slate-600 mt-1">{t.uniqueCardsScanned}</div>
+          <div className="text-xs text-slate-600 dark:text-slate-300 mt-1">{t.uniqueCardsScanned}</div>
         </div>
         <div className="glass-card-3d rounded-3xl p-5">
-          <div className="text-xs font-semibold text-violet-700">{t.totalScans}</div>
-          <div className="font-display text-3xl font-extrabold bg-gradient-to-r from-violet-600 to-fuchsia-600 bg-clip-text text-transparent tabular-nums mt-1">
+          <div className="text-xs font-semibold text-violet-700 dark:text-violet-300">{t.totalScans}</div>
+          <div className="font-display text-3xl font-extrabold bg-gradient-to-r from-violet-600 to-fuchsia-600 dark:from-violet-300 dark:to-fuchsia-300 bg-clip-text text-transparent tabular-nums mt-1">
             {reportData.totalResponses}
           </div>
-          <div className="text-xs text-slate-600 mt-1">{t.savedInBrowser}</div>
+          <div className="text-xs text-slate-600 dark:text-slate-300 mt-1">{t.savedInBrowser}</div>
         </div>
         <div className="glass-card-3d rounded-3xl p-5">
-          <div className="text-xs font-semibold text-amber-700">{t.questionsMetric}</div>
-          <div className="font-display text-3xl font-extrabold bg-gradient-to-r from-amber-500 to-orange-600 bg-clip-text text-transparent tabular-nums mt-1">
+          <div className="text-xs font-semibold text-amber-700 dark:text-amber-300">{t.questionsMetric}</div>
+          <div className="font-display text-3xl font-extrabold bg-gradient-to-r from-amber-500 to-orange-600 dark:from-amber-300 dark:to-orange-300 bg-clip-text text-transparent tabular-nums mt-1">
             {activeQuiz?.questions.length ?? 0}
           </div>
-          <div className="text-xs text-slate-600 mt-1">{t.mcqItems}</div>
+          <div className="text-xs text-slate-600 dark:text-slate-300 mt-1">{t.mcqItems}</div>
         </div>
       </div>
 
@@ -555,11 +567,11 @@ export function ReportsView({
             {reportData.weakQuestions.map((wq) => (
               <div
                 key={wq.id}
-                className="bg-white border border-amber-200/80 rounded-lg p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+                className="bg-white dark:bg-slate-800/80 border border-amber-200/80 rounded-lg p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
               >
                 <div className="min-w-0 space-y-1">
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
-                    <span className="font-mono font-bold text-slate-900">Q{wq.index + 1}</span>
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+                    <span className="font-mono font-bold text-slate-900 dark:text-slate-100">Q{wq.index + 1}</span>
                     <span aria-hidden="true">·</span>
                     <span className="font-mono font-semibold text-red-700">{t.pctCorrect(wq.accuracy ?? 0)}</span>
                     <span aria-hidden="true">·</span>
@@ -567,8 +579,8 @@ export function ReportsView({
                       {t.key}: <strong className="font-mono text-emerald-700">{wq.correctAnswer}</strong>
                     </span>
                   </div>
-                  <p className="text-sm font-medium text-slate-900">{wq.prompt}</p>
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-mono text-slate-500">
+                  <p className="text-sm font-medium text-slate-900 dark:text-slate-100">{wq.prompt}</p>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-mono text-slate-500 dark:text-slate-400">
                     {ANSWER_OPTIONS.map((opt) => (
                       <span
                         key={opt}
@@ -595,19 +607,19 @@ export function ReportsView({
 
       {/* Attendance / Unscanned Student Summary */}
       {reportData.totalResponses > 0 && reportData.absentStudents.length > 0 && (
-        <div className="text-xs text-slate-600 px-1">
-          <span className="font-semibold text-slate-800">{t.notScannedLine(reportData.absentStudents.length)}</span>{' '}
+        <div className="text-xs text-slate-600 dark:text-slate-300 px-1">
+          <span className="font-semibold text-slate-800 dark:text-slate-100">{t.notScannedLine(reportData.absentStudents.length)}</span>{' '}
           {reportData.absentStudents.map((s) => `#${s.cardNumber} ${s.name}`).join(', ')}
         </div>
       )}
 
       {/* Empty prompt if no data yet */}
       {reportData.totalResponses === 0 && (
-        <div className="no-print bg-white border border-slate-200 rounded-xl p-8 text-center space-y-3">
-          <p className="text-sm font-medium text-slate-700">
+        <div className="no-print bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl p-8 text-center space-y-3">
+          <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
             {t.noResponsesYet}
           </p>
-          <p className="text-xs text-slate-500 max-w-md mx-auto">
+          <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
             {t.noResponsesYetSub}
           </p>
           <button
@@ -624,7 +636,7 @@ export function ReportsView({
       {/* Question Breakdown */}
       {activeQuiz && activeQuiz.questions.length > 0 && (
         <section className="glass-surface-strong rounded-3xl p-5 sm:p-6 space-y-4">
-          <h2 className="font-display text-lg font-bold text-slate-900">
+          <h2 className="font-display text-lg font-bold text-slate-900 dark:text-slate-100">
             {t.questionBreakdown}
           </h2>
           <div className="space-y-4">
@@ -643,12 +655,12 @@ export function ReportsView({
                   className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center pb-4 border-b border-slate-100 last:border-b-0 last:pb-0"
                 >
                   <div className="md:col-span-6 min-w-0">
-                    <div className="flex items-center gap-2 text-xs text-slate-500 mb-0.5">
-                      <span className="font-mono font-semibold text-slate-800">
+                    <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-0.5">
+                      <span className="font-mono font-semibold text-slate-800 dark:text-slate-100">
                         Q{qs.index + 1}
                       </span>
                       <span aria-hidden="true">·</span>
-                      <span>{t.key}: <strong className="font-mono text-slate-800">{qs.correctAnswer}</strong></span>
+                      <span>{t.key}: <strong className="font-mono text-slate-800 dark:text-slate-100">{qs.correctAnswer}</strong></span>
                       <span aria-hidden="true">·</span>
                       <button
                         type="button"
@@ -658,7 +670,7 @@ export function ReportsView({
                         {t.scanLink}
                       </button>
                     </div>
-                    <p className="text-sm font-medium text-slate-900 truncate">{qs.prompt}</p>
+                    <p className="text-sm font-medium text-slate-900 dark:text-slate-100 truncate">{qs.prompt}</p>
                   </div>
                   <div className="md:col-span-4">
                     <div className="h-2.5 w-full bg-slate-100 rounded-full overflow-hidden">
@@ -668,12 +680,12 @@ export function ReportsView({
                       />
                     </div>
                   </div>
-                  <div className="md:col-span-2 text-left md:text-right font-mono text-xs tabular-nums text-slate-700">
+                  <div className="md:col-span-2 text-left md:text-right font-mono text-xs tabular-nums text-slate-700 dark:text-slate-200">
                     {qs.accuracy === null ? (
                       <span className="text-slate-400">{t.noScans}</span>
                     ) : (
                       <span>
-                        <strong className="text-slate-900">{qs.accuracy}%</strong> ({qs.correct}/{qs.answered})
+                        <strong className="text-slate-900 dark:text-slate-100">{qs.accuracy}%</strong> ({qs.correct}/{qs.answered})
                       </span>
                     )}
                   </div>
@@ -688,22 +700,22 @@ export function ReportsView({
       {activeQuiz && reportData.students.length > 0 && (
         <section className="glass-surface-strong rounded-3xl overflow-hidden">
           <div className="px-5 py-4 border-b border-slate-900/8 flex items-center justify-between gap-3">
-            <h2 className="font-display text-lg font-bold text-slate-900">
+            <h2 className="font-display text-lg font-bold text-slate-900 dark:text-slate-100">
               {t.individualAccuracy}
             </h2>
-            <span className="text-xs text-slate-500 tabular-nums">
+            <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
               {t.studentsCountLabel(reportData.students.length)}
             </span>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50/70 text-xs font-semibold text-slate-600">
+                <tr className="border-b border-slate-200 dark:border-slate-700 bg-slate-50/70 text-xs font-semibold text-slate-600 dark:text-slate-300">
                   <th className="py-3 pl-5 pr-3 w-24">
                     <button
                       type="button"
                       onClick={() => toggleSort('card')}
-                      className="inline-flex items-center gap-1 hover:text-slate-900 cursor-pointer"
+                      className="inline-flex items-center gap-1 hover:text-slate-900 dark:text-slate-100 cursor-pointer"
                     >
                       {t.card}
                       <ArrowUpDown className="w-3 h-3" />
@@ -713,7 +725,7 @@ export function ReportsView({
                     <button
                       type="button"
                       onClick={() => toggleSort('name')}
-                      className="inline-flex items-center gap-1 hover:text-slate-900 cursor-pointer"
+                      className="inline-flex items-center gap-1 hover:text-slate-900 dark:text-slate-100 cursor-pointer"
                     >
                       {t.student}
                       <ArrowUpDown className="w-3 h-3" />
@@ -729,7 +741,7 @@ export function ReportsView({
                     <button
                       type="button"
                       onClick={() => toggleSort('accuracy')}
-                      className="inline-flex items-center gap-1 hover:text-slate-900 cursor-pointer"
+                      className="inline-flex items-center gap-1 hover:text-slate-900 dark:text-slate-100 cursor-pointer"
                     >
                       {t.colAccuracy}
                       <ArrowUpDown className="w-3 h-3" />
@@ -740,10 +752,10 @@ export function ReportsView({
               <tbody className="divide-y divide-slate-100 text-sm">
                 {reportData.students.map((stu) => (
                   <tr key={stu.cardNumber} className="hover:bg-slate-50/60">
-                    <td className="py-3 pl-5 pr-3 font-mono text-xs font-semibold text-slate-500 tabular-nums">
+                    <td className="py-3 pl-5 pr-3 font-mono text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
                       #{String(stu.cardNumber).padStart(2, '0')}
                     </td>
-                    <td className="py-3 px-3 font-medium text-slate-900">{stu.name}</td>
+                    <td className="py-3 px-3 font-medium text-slate-900 dark:text-slate-100">{stu.name}</td>
                     {stu.perQuestion.map((pq, i) => (
                       <td key={i} className="py-3 px-2 text-center font-mono text-xs">
                         {pq.answer ? (
@@ -764,7 +776,7 @@ export function ReportsView({
                         )}
                       </td>
                     ))}
-                    <td className="py-3 px-3 text-right font-mono text-xs text-slate-700 tabular-nums whitespace-nowrap">
+                    <td className="py-3 px-3 text-right font-mono text-xs text-slate-700 dark:text-slate-200 tabular-nums whitespace-nowrap">
                       {stu.answered > 0 ? `${stu.correct} / ${stu.answered}` : '—'}
                     </td>
                     <td className="py-3 pl-3 pr-5 text-right font-mono text-xs font-bold tabular-nums whitespace-nowrap">
@@ -798,10 +810,10 @@ export function ReportsView({
       <section className="no-print glass-surface rounded-3xl p-5 sm:p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h2 className="font-display text-base font-bold text-slate-900">
+            <h2 className="font-display text-base font-bold text-slate-900 dark:text-slate-100">
               {t.backupTitle}
             </h2>
-            <p className="text-xs text-slate-600 mt-0.5">
+            <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
               {t.backupSubtitle}
             </p>
           </div>
@@ -829,7 +841,7 @@ export function ReportsView({
               <button
                 type="button"
                 onClick={() => setConfirmReset(true)}
-                className="inline-flex items-center gap-1.5 min-h-[40px] px-3 text-xs font-semibold text-slate-600 hover:text-red-700 hover:bg-red-50/80 rounded-xl whitespace-nowrap transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 min-h-[40px] px-3 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-red-700 hover:bg-red-50/80 rounded-xl whitespace-nowrap transition-colors cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 {t.resetDemoBtn}
@@ -851,7 +863,7 @@ export function ReportsView({
                 <button
                   type="button"
                   onClick={() => setConfirmReset(false)}
-                  className="min-h-[32px] px-2 text-xs font-semibold text-slate-700 cursor-pointer"
+                  className="min-h-[32px] px-2 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer"
                 >
                   {t.cancel}
                 </button>

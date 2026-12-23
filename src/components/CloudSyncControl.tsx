@@ -149,10 +149,10 @@ export function CloudSyncControl({
           onClick={handleSignIn}
           aria-label={t.cloudSignInGoogle}
           title={t.cloudSignInGoogle}
-          className="btn-3d btn-3d-glass min-h-[38px] px-2.5 sm:px-3 inline-flex items-center gap-1.5 text-xs font-bold text-slate-800 hover:text-indigo-700 rounded-xl whitespace-nowrap shrink-0 disabled:opacity-60 cursor-pointer"
+          className="btn-3d btn-3d-glass min-h-[38px] px-2.5 sm:px-3 inline-flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-slate-100 hover:text-indigo-700 dark:hover:text-sky-300 rounded-xl whitespace-nowrap shrink-0 disabled:opacity-60 cursor-pointer"
         >
           {!authReady || busy === 'signin' ? (
-            <Loader2 className="w-3.5 h-3.5 animate-spin text-indigo-600" />
+            <Loader2 className="w-3.5 h-3.5 animate-spin text-indigo-600 dark:text-sky-300" />
           ) : (
             <GoogleMark className="w-4 h-4 shrink-0" />
           )}
@@ -171,8 +171,8 @@ export function CloudSyncControl({
           aria-label={t.cloudPanelTitle}
           className={`btn-3d min-h-[38px] px-2 sm:px-2.5 inline-flex items-center gap-1.5 text-xs font-semibold rounded-xl border transition-all whitespace-nowrap shrink-0 cursor-pointer ${
             syncStatus === 'error'
-              ? 'text-rose-700 bg-rose-50/90 border-rose-200 hover:bg-rose-100'
-              : 'text-emerald-800 bg-emerald-50/90 border-emerald-300/80 hover:bg-emerald-100 shadow-sm'
+              ? 'text-rose-700 dark:text-rose-300 bg-rose-50/90 dark:bg-rose-950/70 border-rose-200 dark:border-rose-500/40 hover:bg-rose-100'
+              : 'text-emerald-800 dark:text-emerald-200 bg-emerald-50/90 dark:bg-emerald-950/70 border-emerald-300/80 dark:border-emerald-500/40 hover:bg-emerald-100 shadow-sm'
           }`}
         >
           {user.photoURL ? (
@@ -195,18 +195,18 @@ export function CloudSyncControl({
 
       {open && (
         <div className="glass-surface-strong absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-2xl p-4 z-50">
-          <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-900/8">
-            <h2 className="font-display text-sm font-bold text-slate-900">
+          <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-900/8 dark:border-white/10">
+            <h2 className="font-display text-sm font-bold text-slate-900 dark:text-slate-100">
               {t.cloudPanelTitle}
             </h2>
             {user && (
               <span
                 className={`text-[11px] font-semibold ${
                   syncStatus === 'error'
-                    ? 'text-rose-600'
+                    ? 'text-rose-600 dark:text-rose-400'
                     : syncStatus === 'syncing'
-                      ? 'text-sky-700'
-                      : 'text-emerald-700'
+                      ? 'text-sky-700 dark:text-sky-300'
+                      : 'text-emerald-700 dark:text-emerald-300'
                 }`}
               >
                 {buttonLabel}
@@ -216,23 +216,23 @@ export function CloudSyncControl({
 
           {!user ? (
             <div className="pt-3 space-y-3">
-              <p className="text-xs leading-relaxed text-slate-600">
+              <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
                 {t.cloudSignedOutDesc}
               </p>
               <button
                 type="button"
                 disabled={busy === 'signin'}
                 onClick={handleSignIn}
-                className="btn-3d btn-3d-glass w-full min-h-[42px] inline-flex items-center justify-center gap-2 disabled:opacity-60 text-sm font-bold text-slate-900 rounded-xl cursor-pointer"
+                className="btn-3d btn-3d-glass w-full min-h-[42px] inline-flex items-center justify-center gap-2 disabled:opacity-60 text-sm font-bold text-slate-900 dark:text-slate-100 rounded-xl cursor-pointer"
               >
                 {busy === 'signin' ? (
-                  <Loader2 className="w-4 h-4 animate-spin text-indigo-600" />
+                  <Loader2 className="w-4 h-4 animate-spin text-indigo-600 dark:text-sky-300" />
                 ) : (
                   <GoogleMark className="w-4 h-4 shrink-0" />
                 )}
                 {busy === 'signin' ? t.cloudSigningIn : t.cloudSignInGoogle}
               </button>
-              <p className="text-[11px] text-slate-500">{t.cloudLocalOnlyNote}</p>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">{t.cloudLocalOnlyNote}</p>
             </div>
           ) : (
             <div className="pt-3 space-y-3">
@@ -242,7 +242,7 @@ export function CloudSyncControl({
                     src={user.photoURL}
                     alt={user.displayName ?? 'Teacher'}
                     referrerPolicy="no-referrer"
-                    className="w-9 h-9 rounded-full object-cover border-2 border-white shadow-sm shrink-0"
+                    className="w-9 h-9 rounded-full object-cover border-2 border-white dark:border-slate-700 shadow-sm shrink-0"
                   />
                 ) : (
                   <div className="w-9 h-9 rounded-full bg-gradient-to-br from-indigo-500 to-sky-500 text-white font-bold text-sm flex items-center justify-center shrink-0 icon-orb-3d">
@@ -250,23 +250,23 @@ export function CloudSyncControl({
                   </div>
                 )}
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold text-slate-900 truncate">
+                  <p className="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate">
                     {user.displayName || 'Teacher'}
                   </p>
-                  <p className="text-[11px] text-slate-500 truncate">{user.email}</p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">{user.email}</p>
                 </div>
               </div>
 
-              <p className="text-xs leading-relaxed text-slate-600">
+              <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
                 {cloudIsEmpty ? t.cloudEmptyRemoteNote : t.cloudSignedInDesc}
               </p>
 
-              <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer select-none">
+              <label className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-200 cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={followSession}
                   onChange={(e) => onToggleFollowSession(e.target.checked)}
-                  className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                  className="rounded border-slate-300 dark:border-slate-600 text-indigo-600 focus:ring-indigo-500"
                 />
                 <span>{t.cloudFollowSessionLabel}</span>
               </label>
@@ -291,7 +291,7 @@ export function CloudSyncControl({
                 type="button"
                 disabled={busy === 'signout'}
                 onClick={handleSignOut}
-                className="btn-3d btn-3d-glass w-full min-h-[38px] inline-flex items-center justify-center gap-2 text-slate-700 text-xs font-semibold rounded-xl cursor-pointer"
+                className="btn-3d btn-3d-glass w-full min-h-[38px] inline-flex items-center justify-center gap-2 text-slate-700 dark:text-slate-100 text-xs font-semibold rounded-xl cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 {t.cloudSignOutBtn}
@@ -303,8 +303,8 @@ export function CloudSyncControl({
             <div
               className={`mt-3 p-2.5 rounded-lg text-[11px] flex items-start gap-2 ${
                 notice.kind === 'ok'
-                  ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                  : 'bg-rose-50 text-rose-800 border border-rose-200'
+                  ? 'bg-emerald-50 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-500/40'
+                  : 'bg-rose-50 dark:bg-rose-950/70 text-rose-800 dark:text-rose-200 border border-rose-200 dark:border-rose-500/40'
               }`}
             >
               {notice.kind === 'ok' ? (

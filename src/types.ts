@@ -30,6 +30,7 @@ export interface Quiz {
   title: string;
   description?: string;
   topic?: string;
+  classTag?: string;
   questions: Question[];
   createdAt: string;
   updatedAt: string;
