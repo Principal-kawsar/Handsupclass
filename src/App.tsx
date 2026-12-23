@@ -789,12 +789,9 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col text-slate-900 dark:text-slate-100 relative">
-      {/* Vibrant Ambient 3D Aurora Backdrop */}
+      {/* Sleek Blackish Gradient Backdrop */}
       <div className="aurora-canvas no-print" aria-hidden="true">
-        <div className="aurora-orb aurora-orb-1" />
-        <div className="aurora-orb aurora-orb-2" />
-        <div className="aurora-orb aurora-orb-3" />
-        <div className="aurora-orb aurora-orb-4" />
+        <div className="nature-bg-scrim" />
       </div>
 
       {/* Top Navigation Bar — clean 3-zone 3D glass contract */}

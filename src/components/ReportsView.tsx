@@ -258,10 +258,10 @@ export function ReportsView({
       {/* Header & Actions */}
       <div className="no-print flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+          <h1 className="font-display text-2xl font-bold tracking-tight text-white">
             {t.reportsTitle}
           </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
+          <p className="text-sm text-slate-200/90 mt-1">
             {t.reportsSubtitle}
           </p>
         </div>

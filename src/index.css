@@ -10,7 +10,7 @@
 @layer base {
   html {
     font-family: var(--font-sans);
-    background: linear-gradient(135deg, #e0f2fe 0%, #ede9fe 35%, #fce7f3 68%, #ecfeff 100%);
+    background: linear-gradient(135deg, #4f46e5 0%, #0ea5e9 50%, #d946ef 100%);
     background-attachment: fixed;
     color: #0f172a;
     min-height: 100%;
@@ -20,7 +20,7 @@
 
   html.dark {
     color-scheme: dark;
-    background: linear-gradient(135deg, #070b19 0%, #11102a 38%, #1a0f2b 72%, #071923 100%);
+    background: linear-gradient(135deg, #1e1b4b 0%, #0c4a6e 50%, #581c87 100%);
     color: #f1f5f9;
     --rainbow-border: linear-gradient(125deg, #fb7185 0%, #fdba74 18%, #fde047 35%, #4ade80 52%, #22d3ee 68%, #818cf8 84%, #f0abfc 100%);
   }
@@ -53,7 +53,7 @@
   }
 }
 
-/* Vibrant 3D Aurora Ambient Backdrop */
+/* Brand Logo Gradient Backdrop (Indigo -> Sky -> Fuchsia) */
 .aurora-canvas {
   position: fixed;
   inset: 0;
@@ -61,21 +61,39 @@
   overflow: hidden;
   pointer-events: none;
   background:
-    radial-gradient(at 10% 15%, rgba(56, 189, 248, 0.34) 0px, transparent 48%),
-    radial-gradient(at 88% 12%, rgba(167, 139, 250, 0.32) 0px, transparent 46%),
-    radial-gradient(at 76% 85%, rgba(244, 114, 182, 0.24) 0px, transparent 48%),
-    radial-gradient(at 18% 82%, rgba(45, 212, 191, 0.28) 0px, transparent 46%),
-    linear-gradient(135deg, #f0f9ff 0%, #f5f3ff 42%, #fdf2f8 74%, #ecfeff 100%);
+    radial-gradient(at 14% 12%, rgba(99, 102, 241, 0.55) 0px, transparent 52%),
+    radial-gradient(at 52% 48%, rgba(14, 165, 233, 0.45) 0px, transparent 54%),
+    radial-gradient(at 88% 86%, rgba(217, 70, 239, 0.52) 0px, transparent 52%),
+    linear-gradient(135deg, #4f46e5 0%, #0ea5e9 50%, #d946ef 100%);
   transition: background 260ms ease;
 }
 
 .dark .aurora-canvas {
   background:
-    radial-gradient(at 12% 14%, rgba(56, 189, 248, 0.22) 0px, transparent 48%),
-    radial-gradient(at 88% 10%, rgba(139, 92, 246, 0.26) 0px, transparent 48%),
-    radial-gradient(at 78% 86%, rgba(236, 72, 153, 0.16) 0px, transparent 48%),
-    radial-gradient(at 18% 84%, rgba(20, 184, 166, 0.18) 0px, transparent 46%),
-    linear-gradient(135deg, #060a16 0%, #0e0e25 42%, #150b24 76%, #061620 100%);
+    radial-gradient(at 14% 12%, rgba(79, 70, 229, 0.45) 0px, transparent 52%),
+    radial-gradient(at 52% 48%, rgba(14, 165, 233, 0.28) 0px, transparent 54%),
+    radial-gradient(at 88% 86%, rgba(217, 70, 239, 0.36) 0px, transparent 52%),
+    linear-gradient(135deg, #1e1b4b 0%, #0c4a6e 50%, #581c87 100%);
+}
+
+.nature-bg-scrim {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(15, 23, 42, 0.14) 0%,
+    rgba(15, 23, 42, 0.34) 100%
+  );
+  pointer-events: none;
+  transition: background 320ms ease;
+}
+
+.dark .nature-bg-scrim {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(2, 6, 23, 0.12) 0%,
+    rgba(2, 6, 23, 0.46) 100%
+  );
 }
 
 .aurora-orb {
