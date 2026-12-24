@@ -483,6 +483,116 @@ export interface Translations {
   bonusBtnLabel: string;
   bonusBannerTitle: string;
 
+  // Kahoot-style Round Top 5 Leaderboard & Final Best 3 Podium
+  kahootTop5Btn: string;
+  kahootPodiumBtn: string;
+  kahootTop5Title: string;
+  kahootTop5Sub: (q: number, total: number) => string;
+  kahootNextQuestionBtn: string;
+  kahootShowPodiumBtn: string;
+  kahootRoundPts: (pts: number) => string;
+  kahootNoScansYet: string;
+  kahootColRank: string;
+  kahootColStudent: string;
+  kahootColPoints: string;
+  kahootColStreak: string;
+  kahootCorrectPill: string;
+  kahootWrongPill: string;
+  kahootNewBadge: string;
+  kahootPodiumTitle: string;
+  kahootPodiumSubtitle: string;
+  kahootChampionBadge: string;
+  kahootRunnersUpTitle: string;
+  kahootBackToScan: string;
+  kahootOpenReport: string;
+  kahootCorrectRatio: (c: number, t: number) => string;
+  kahootRevealPodiumAgain: string;
+  kahootPtsUnit: string;
+  kahootFirstPlace: string;
+  kahootSecondPlace: string;
+  kahootThirdPlace: string;
+  kahootDrumRollPrompt: string;
+  kahootSkipRevealBtn: string;
+  kahootAutoTip: string;
+
+  // Quiz Background Music
+  musicOnBtn: string;
+  musicOffBtn: string;
+  musicTensionBadge: string;
+
+  // Printable Certificates
+  certBtn: string;
+  certTitle: string;
+  certSubtitle: string;
+  certSchoolPlaceholder: string;
+  certTeacherPlaceholder: string;
+  certAwardHeading: string;
+  certPresentedTo: string;
+  certForAchievement: string;
+  certTeacherSign: string;
+  certDateLabel: string;
+  certDownloadPng: string;
+  certPrintBtn: string;
+  certSelectStudent: string;
+  certSelectAward: string;
+  certChampion: string;
+  certRunnerUp2: string;
+  certRunnerUp3: string;
+  certTopStreak: string;
+  certMostActive: string;
+  certStarParticipant: string;
+  certQuizScoreLine: (pts: number, acc: number) => string;
+
+  // Missed Questions Revision Round
+  revisionBtn: string;
+  revisionTitle: string;
+  revisionSubtitle: string;
+  revisionThresholdLabel: string;
+  revisionThresholdAll: string;
+  revisionEmptyMsg: string;
+  revisionShowAnswer: string;
+  revisionHideAnswer: string;
+  revisionExplanationLabel: string;
+  revisionExplanationPlaceholder: string;
+  revisionMarkReviewed: string;
+  revisionReviewedDone: string;
+  revisionProgressLabel: (done: number, total: number) => string;
+
+  // Quick Attendance Mode
+  toolAttendanceTab: string;
+  attTitle: string;
+  attSubtitle: string;
+  attPresent: string;
+  attLate: string;
+  attAbsent: string;
+  attUnmarked: string;
+  attMarkAllPresent: string;
+  attSyncFromScan: string;
+  attCopySummary: string;
+  attExportCsv: string;
+  attCopiedMsg: string;
+  attSyncedMsg: (n: number) => string;
+  attNoStudents: string;
+  attStatusCycleHint: string;
+
+  // Parent Progress Report Cards
+  parentReportBtn: string;
+  parentReportTitle: string;
+  parentReportSubtitle: string;
+  parentTrendUp: string;
+  parentTrendSteady: string;
+  parentTrendPractice: string;
+  parentQuizzesTaken: string;
+  parentAvgAccuracy: string;
+  parentBestStreak: string;
+  parentTotalXp: string;
+  parentQuizBreakdown: string;
+  parentCopyMessage: string;
+  parentMessageCopied: string;
+  parentDownloadCard: string;
+  parentNoQuizzesYet: string;
+  parentSearchPlaceholder: string;
+
   // Theme & Welcome Onboarding
   themeToDark: string;
   themeToLight: string;
@@ -970,6 +1080,110 @@ const EN: Translations = {
   bonusBtnLabel: '2× Bonus',
   bonusBannerTitle: 'GOLDEN 2× BONUS QUESTION!',
 
+  kahootTop5Btn: 'Top 5',
+  kahootPodiumBtn: 'Podium',
+  kahootTop5Title: 'Top 5 Leaderboard',
+  kahootTop5Sub: (q, total) => `Scoreboard after Question ${q} of ${total}`,
+  kahootNextQuestionBtn: 'Next Question',
+  kahootShowPodiumBtn: 'Show Final Podium',
+  kahootRoundPts: (pts) => `+${pts}`,
+  kahootNoScansYet: 'Scan at least one student card to show the Top 5 leaderboard.',
+  kahootColRank: 'Rank',
+  kahootColStudent: 'Student',
+  kahootColPoints: 'Points',
+  kahootColStreak: 'Streak',
+  kahootCorrectPill: 'Correct',
+  kahootWrongPill: 'Missed',
+  kahootNewBadge: 'NEW',
+  kahootPodiumTitle: 'Final Champions Podium',
+  kahootPodiumSubtitle: 'Top 3 superstars of this quiz!',
+  kahootChampionBadge: 'CHAMPION',
+  kahootRunnersUpTitle: 'Runners-Up',
+  kahootBackToScan: 'Back to Scanner',
+  kahootOpenReport: 'Full Report',
+  kahootCorrectRatio: (c, t) => `${c}/${t} correct`,
+  kahootRevealPodiumAgain: 'Replay Reveal',
+  kahootPtsUnit: 'pts',
+  kahootFirstPlace: '1st Place',
+  kahootSecondPlace: '2nd Place',
+  kahootThirdPlace: '3rd Place',
+  kahootDrumRollPrompt: 'Drum roll... revealing our winners!',
+  kahootSkipRevealBtn: 'Reveal All',
+  kahootAutoTip: 'Points: +10 join · +100 right · +25 streak bonus',
+
+  musicOnBtn: 'Music On',
+  musicOffBtn: 'Music Off',
+  musicTensionBadge: 'Final 10s!',
+
+  certBtn: 'Certificates',
+  certTitle: 'Award Certificates',
+  certSubtitle: 'Download PNG for WhatsApp or print A4 certificates in one click.',
+  certSchoolPlaceholder: 'School / Institute Name (optional)',
+  certTeacherPlaceholder: 'Teacher Name (optional)',
+  certAwardHeading: 'CERTIFICATE OF EXCELLENCE',
+  certPresentedTo: 'PROUDLY PRESENTED TO',
+  certForAchievement: 'For outstanding performance in',
+  certTeacherSign: 'Teacher Signature',
+  certDateLabel: 'Date',
+  certDownloadPng: 'Download PNG',
+  certPrintBtn: 'Print / PDF',
+  certSelectStudent: 'Student',
+  certSelectAward: 'Award Title',
+  certChampion: '1st Place Champion',
+  certRunnerUp2: '2nd Place Superstar',
+  certRunnerUp3: '3rd Place Rising Star',
+  certTopStreak: 'Best Streak Master',
+  certMostActive: 'Most Active Learner',
+  certStarParticipant: 'Star Participant',
+  certQuizScoreLine: (pts, acc) => `${pts} points · ${acc}% accuracy`,
+
+  revisionBtn: 'Revision',
+  revisionTitle: 'Missed Questions Revision',
+  revisionSubtitle: 'Review tricky questions together with class vote bars and explanation notes.',
+  revisionThresholdLabel: 'Show below:',
+  revisionThresholdAll: 'All',
+  revisionEmptyMsg: 'Awesome! No questions fell below this threshold.',
+  revisionShowAnswer: 'Reveal Answer',
+  revisionHideAnswer: 'Hide Answer',
+  revisionExplanationLabel: 'Quick Explanation Note (saved locally)',
+  revisionExplanationPlaceholder: 'Write a short explanation or memory tip for students...',
+  revisionMarkReviewed: 'Mark Reviewed',
+  revisionReviewedDone: 'Reviewed',
+  revisionProgressLabel: (done, total) => `${done}/${total} reviewed`,
+
+  toolAttendanceTab: 'Attendance',
+  attTitle: 'Quick Digital Attendance',
+  attSubtitle: 'Tap any card to cycle Present → Late → Absent, or sync directly from quiz scans.',
+  attPresent: 'Present',
+  attLate: 'Late',
+  attAbsent: 'Absent',
+  attUnmarked: 'Unmarked',
+  attMarkAllPresent: 'All Present',
+  attSyncFromScan: 'Sync Scanned Cards',
+  attCopySummary: 'Copy Summary',
+  attExportCsv: 'Export CSV',
+  attCopiedMsg: 'Attendance summary copied!',
+  attSyncedMsg: (n) => `Marked ${n} scanned student(s) Present!`,
+  attNoStudents: 'Add students in Classes first to take attendance.',
+  attStatusCycleHint: 'Tap a student tile to switch Present / Late / Absent.',
+
+  parentReportBtn: 'Parent Report',
+  parentReportTitle: 'Parent Progress Cards',
+  parentReportSubtitle: 'Generate shareable bilingual progress cards for parents.',
+  parentTrendUp: 'Improving Trend',
+  parentTrendSteady: 'Steady Progress',
+  parentTrendPractice: 'Needs Extra Practice',
+  parentQuizzesTaken: 'Quizzes',
+  parentAvgAccuracy: 'Avg Score',
+  parentBestStreak: 'Best Streak',
+  parentTotalXp: 'Total XP',
+  parentQuizBreakdown: 'Quiz-by-Quiz Progress',
+  parentCopyMessage: 'Copy Message',
+  parentMessageCopied: 'Parent message copied for WhatsApp!',
+  parentDownloadCard: 'Download PNG',
+  parentNoQuizzesYet: 'Scan at least one quiz to generate a student progress card.',
+  parentSearchPlaceholder: 'Search student or card #...',
+
   themeToDark: 'Switch to dark glass mode',
   themeToLight: 'Switch to light glass mode',
   welcomeTitle: 'Welcome to Handsupclass',
@@ -1455,6 +1669,110 @@ const BN: Translations = {
   cheerSparkle: 'ম্যাজিক!',
   bonusBtnLabel: '২× বোনাস',
   bonusBannerTitle: 'গোল্ডেন ২× বোনাস প্রশ্ন!',
+
+  kahootTop5Btn: 'টপ ৫',
+  kahootPodiumBtn: 'পোডিয়াম',
+  kahootTop5Title: 'টপ ৫ লিডারবোর্ড',
+  kahootTop5Sub: (q, total) => `${total}টির মধ্যে ${q} নং প্রশ্ন শেষে পয়েন্ট টেবিল`,
+  kahootNextQuestionBtn: 'পরবর্তী প্রশ্ন',
+  kahootShowPodiumBtn: 'চূড়ান্ত পোডিয়াম দেখান',
+  kahootRoundPts: (pts) => `+${pts}`,
+  kahootNoScansYet: 'টপ ৫ লিডারবোর্ড দেখতে অন্তত একটি কার্ড স্ক্যান করুন।',
+  kahootColRank: 'র‍্যাংক',
+  kahootColStudent: 'শিক্ষার্থী',
+  kahootColPoints: 'পয়েন্ট',
+  kahootColStreak: 'স্ট্রিক',
+  kahootCorrectPill: 'সঠিক',
+  kahootWrongPill: 'মিস হয়েছে',
+  kahootNewBadge: 'নতুন',
+  kahootPodiumTitle: 'চূড়ান্ত চ্যাম্পিয়ন্স পোডিয়াম',
+  kahootPodiumSubtitle: 'এই কুইজের সেরা ৩ তারকা!',
+  kahootChampionBadge: 'চ্যাম্পিয়ন',
+  kahootRunnersUpTitle: 'রানার্স-আপ',
+  kahootBackToScan: 'স্ক্যানারে ফিরুন',
+  kahootOpenReport: 'পূর্ণ রিপোর্ট',
+  kahootCorrectRatio: (c, t) => `${t}-এর মধ্যে ${c} সঠিক`,
+  kahootRevealPodiumAgain: 'আবার রিভিল করুন',
+  kahootPtsUnit: 'পয়েন্ট',
+  kahootFirstPlace: '১ম স্থান',
+  kahootSecondPlace: '২য় স্থান',
+  kahootThirdPlace: '৩য় স্থান',
+  kahootDrumRollPrompt: 'ড্রাম রোল চলছে... বিজয়ীদের নাম আসছে!',
+  kahootSkipRevealBtn: 'সব দেখান',
+  kahootAutoTip: 'পয়েন্ট: +১০ অংশগ্রহণ · +১০০ সঠিক · +২৫ স্ট্রিক বোনাস',
+
+  musicOnBtn: 'মিউজিক চালু',
+  musicOffBtn: 'মিউজিক বন্ধ',
+  musicTensionBadge: 'শেষ ১০ সেকেন্ড!',
+
+  certBtn: 'সার্টিফিকেট',
+  certTitle: 'পুরস্কারের সার্টিফিকেট',
+  certSubtitle: 'হোয়াটসঅ্যাপে পাঠাতে PNG ডাউনলোড করুন অথবা এক ক্লিকে A4 প্রিন্ট করুন।',
+  certSchoolPlaceholder: 'বিদ্যালয় / প্রতিষ্ঠানের নাম (ঐচ্ছিক)',
+  certTeacherPlaceholder: 'শিক্ষকের নাম (ঐচ্ছিক)',
+  certAwardHeading: 'শ্রেষ্ঠত্বের সার্টিফিকেট',
+  certPresentedTo: 'সসম্মানে প্রদান করা হলো',
+  certForAchievement: 'অসাধারণ পারফরম্যান্সের জন্য:',
+  certTeacherSign: 'শিক্ষকের স্বাক্ষর',
+  certDateLabel: 'তারিখ',
+  certDownloadPng: 'PNG ডাউনলোড',
+  certPrintBtn: 'প্রিন্ট / PDF',
+  certSelectStudent: 'শিক্ষার্থী',
+  certSelectAward: 'পুরস্কারের ধরন',
+  certChampion: '১ম স্থান — চ্যাম্পিয়ন',
+  certRunnerUp2: '২য় স্থান — সুপারস্টার',
+  certRunnerUp3: '৩য় স্থান — উদীয়মান তারকা',
+  certTopStreak: 'সেরা স্ট্রিক মাস্টার',
+  certMostActive: 'সবচেয়ে সক্রিয় শিক্ষার্থী',
+  certStarParticipant: 'তারকা অংশগ্রহণকারী',
+  certQuizScoreLine: (pts, acc) => `${pts} পয়েন্ট · ${acc}% সঠিক উত্তর`,
+
+  revisionBtn: 'রিভিশন',
+  revisionTitle: 'ভুল প্রশ্নের রিভিশন রাউন্ড',
+  revisionSubtitle: 'কঠিন প্রশ্নগুলো ভোটের গ্রাফ ও সহজ ব্যাখ্যাসহ একসাথে রিভিশন নিন।',
+  revisionThresholdLabel: 'সীমা:',
+  revisionThresholdAll: 'সব',
+  revisionEmptyMsg: 'দারুণ! এই সীমার নিচে কোনো ভুল প্রশ্ন নেই।',
+  revisionShowAnswer: 'উত্তর দেখান',
+  revisionHideAnswer: 'উত্তর লুকান',
+  revisionExplanationLabel: 'ছোট ব্যাখ্যা / টিপস (সংরক্ষিত থাকবে)',
+  revisionExplanationPlaceholder: 'শিক্ষার্থীদের মনে রাখার মতো সহজ ব্যাখ্যা লিখুন...',
+  revisionMarkReviewed: 'রিভিশন সম্পন্ন',
+  revisionReviewedDone: 'সম্পন্ন',
+  revisionProgressLabel: (done, total) => `${total}-এর মধ্যে ${done}টি সম্পন্ন`,
+
+  toolAttendanceTab: 'হাজিরা',
+  attTitle: 'দ্রুত ডিজিটাল হাজিরা',
+  attSubtitle: 'যেকোনো কার্ডে ট্যাপ করে উপস্থিত → দেরি → অনুপস্থিত বদলান অথবা কুইজ স্ক্যান থেকে সরাসরি সিংক করুন।',
+  attPresent: 'উপস্থিত',
+  attLate: 'দেরি',
+  attAbsent: 'অনুপস্থিত',
+  attUnmarked: 'অচিহ্নিত',
+  attMarkAllPresent: 'সবাই উপস্থিত',
+  attSyncFromScan: 'স্ক্যান থেকে হাজিরা',
+  attCopySummary: 'সারাংশ কপি',
+  attExportCsv: 'CSV ডাউনলোড',
+  attCopiedMsg: 'হাজিরার সারাংশ কপি হয়েছে!',
+  attSyncedMsg: (n) => `স্ক্যান করা ${n} জন শিক্ষার্থীকে উপস্থিত করা হয়েছে!`,
+  attNoStudents: 'হাজিরা নিতে প্রথমে ক্লাস ট্যাবে শিক্ষার্থী যোগ করুন।',
+  attStatusCycleHint: 'শিক্ষার্থীর কার্ডে ট্যাপ করে উপস্থিত / দেরি / অনুপস্থিত ঠিক করুন।',
+
+  parentReportBtn: 'অভিভাবক রিপোর্ট',
+  parentReportTitle: 'অভিভাবকদের জন্য প্রগ্রেস কার্ড',
+  parentReportSubtitle: 'শেয়ারযোগ্য বাংলা/ইংরেজি প্রগ্রেস কার্ড তৈরি ও ডাউনলোড করুন।',
+  parentTrendUp: 'ধারাবাহিক উন্নতি হচ্ছে',
+  parentTrendSteady: 'স্থির অগ্রগতি',
+  parentTrendPractice: 'আরও অনুশীলন প্রয়োজন',
+  parentQuizzesTaken: 'মোট কুইজ',
+  parentAvgAccuracy: 'গড় সঠিকতা',
+  parentBestStreak: 'সেরা স্ট্রিক',
+  parentTotalXp: 'মোট XP',
+  parentQuizBreakdown: 'কুইজভিত্তিক ফলাফল',
+  parentCopyMessage: 'মেসেজ কপি',
+  parentMessageCopied: 'অভিভাবকের জন্য মেসেজ কপি হয়েছে!',
+  parentDownloadCard: 'PNG ডাউনলোড',
+  parentNoQuizzesYet: 'প্রগ্রেস কার্ড তৈরি করতে অন্তত একটি কুইজ স্ক্যান করুন।',
+  parentSearchPlaceholder: 'নাম বা কার্ড # খুঁজুন...',
 
   themeToDark: 'ডার্ক গ্লাস মোড চালু করুন',
   themeToLight: 'লাইট গ্লাস মোড চালু করুন',

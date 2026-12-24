@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BarChart3,
+  BookOpenCheck,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -9,9 +10,11 @@ import {
   Eye,
   EyeOff,
   Heart,
+  ListOrdered,
   Maximize2,
   Minimize2,
   Moon,
+  Music,
   Pause,
   Play,
   Rocket,
@@ -42,6 +45,9 @@ import {
   playRevealPop,
   playTimerDone,
   playTimerTick,
+  setQuizMusicMood,
+  startQuizMusic,
+  stopQuizMusic,
 } from '../lib/audio';
 import { useLanguage } from '../lib/i18n';
 import { ConfettiBurst } from './ConfettiBurst';
@@ -50,6 +56,11 @@ import { TeamBattleCard } from './TeamBattleCard';
 import { TodaysStarsModal } from './TodaysStarsModal';
 import { ClassroomToolsModal } from './ClassroomToolsModal';
 import { ReactionBurstLayer, useReactionBurst } from './ReactionBurstLayer';
+import { computeQuizStandings } from '../lib/quizStandings';
+import { KahootLeaderboardModal } from './KahootLeaderboardModal';
+import { KahootPodiumModal } from './KahootPodiumModal';
+import { CertificateModal } from './CertificateModal';
+import { RevisionModeModal } from './RevisionModeModal';
 
 interface PresentModeViewProps {
   activeClass: ClassRoster | null;
@@ -100,6 +111,11 @@ export function PresentModeView({
   const [showTeams, setShowTeams] = useState(false);
   const [showStars, setShowStars] = useState(false);
   const [showTools, setShowTools] = useState(false);
+  const [showRoundBoard, setShowRoundBoard] = useState(false);
+  const [showFinalPodium, setShowFinalPodium] = useState(false);
+  const [showCertificates, setShowCertificates] = useState(false);
+  const [showRevision, setShowRevision] = useState(false);
+  const [musicOn, setMusicOn] = useState(false);
   const [bonusIds, setBonusIds] = useState<Set<string>>(() => new Set());
   const { items: reactions, launch: launchReaction } = useReactionBurst(soundEnabled);
   const drumRollTimerRef = useRef<number | null>(null);
@@ -112,6 +128,60 @@ export function PresentModeView({
   const clampedIndex = Math.min(activeQuestionIndex, Math.max(0, activeQuiz.questions.length - 1));
   const question = activeQuiz.questions[clampedIndex] ?? null;
   const isBonusQuestion = question ? bonusIds.has(question.id) : false;
+  const isLastQuestion =
+    activeQuiz.questions.length > 0 && clampedIndex >= activeQuiz.questions.length - 1;
+
+  const roundStandings = useMemo(
+    () =>
+      computeQuizStandings(activeClass, activeQuiz, quizResponses, clampedIndex, bonusIds),
+    [activeClass, activeQuiz, quizResponses, clampedIndex, bonusIds]
+  );
+
+  const finalStandings = useMemo(
+    () =>
+      computeQuizStandings(
+        activeClass,
+        activeQuiz,
+        quizResponses,
+        Math.max(0, activeQuiz.questions.length - 1),
+        bonusIds
+      ),
+    [activeClass, activeQuiz, quizResponses, bonusIds]
+  );
+
+  const scannedCardNumbers = useMemo(() => {
+    const cards = new Set<number>();
+    Object.values(quizResponses).forEach((qMap) => {
+      Object.keys(qMap).forEach((k) => {
+        const n = Number(k);
+        if (Number.isFinite(n)) cards.add(n);
+      });
+    });
+    return Array.from(cards);
+  }, [quizResponses]);
+
+  const toggleMusic = useCallback(() => {
+    setMusicOn((prev) => {
+      const next = !prev;
+      if (next) {
+        startQuizMusic(timerRunning && timeLeft <= 10 && timeLeft > 0 ? 'tension' : 'lobby');
+      } else {
+        stopQuizMusic();
+      }
+      return next;
+    });
+  }, [timerRunning, timeLeft]);
+
+  useEffect(() => {
+    if (!musicOn) return;
+    setQuizMusicMood(timerRunning && timeLeft <= 10 && timeLeft > 0 ? 'tension' : 'lobby');
+  }, [musicOn, timerRunning, timeLeft]);
+
+  useEffect(() => {
+    return () => {
+      stopQuizMusic();
+    };
+  }, []);
 
   const toggleBonusQuestion = useCallback(() => {
     if (!question) return;
@@ -223,7 +293,16 @@ export function PresentModeView({
   // Keyboard shortcuts for classroom clickers & laptops
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (showWheel || showTeams || showStars || showTools) {
+      if (
+        showWheel ||
+        showTeams ||
+        showStars ||
+        showTools ||
+        showRoundBoard ||
+        showFinalPodium ||
+        showCertificates ||
+        showRevision
+      ) {
         if (e.key === 'Escape' && showTeams) setShowTeams(false);
         return;
       }
@@ -260,7 +339,7 @@ export function PresentModeView({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [clampedIndex, activeQuiz.questions.length, onChangeQuestionIndex, onClose, timeLeft, timerDuration, handleToggleReveal, showWheel, showTeams, showStars, showTools]);
+  }, [clampedIndex, activeQuiz.questions.length, onChangeQuestionIndex, onClose, timeLeft, timerDuration, handleToggleReveal, showWheel, showTeams, showStars, showTools, showRoundBoard, showFinalPodium, showCertificates, showRevision]);
 
   async function toggleFullscreen() {
     try {
@@ -453,6 +532,23 @@ export function PresentModeView({
 
         {/* Utility Icons */}
         <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={toggleMusic}
+            aria-pressed={musicOn}
+            aria-label={musicOn ? t.musicOffBtn : t.musicOnBtn}
+            title={musicOn ? t.musicOffBtn : t.musicOnBtn}
+            className={`min-h-[40px] px-2.5 inline-flex items-center gap-1.5 rounded-lg border text-xs font-bold cursor-pointer ${
+              musicOn
+                ? 'bg-gradient-to-r from-fuchsia-500 to-indigo-600 border-fuchsia-400 text-white shadow-md'
+                : controlBtn
+            }`}
+          >
+            <Music className={`w-4 h-4 ${musicOn ? 'animate-pulse' : ''}`} />
+            <span className="hidden md:inline">
+              {musicOn ? (timerRunning && timeLeft <= 10 && timeLeft > 0 ? t.musicTensionBadge : t.musicOnBtn) : t.musicOffBtn}
+            </span>
+          </button>
           <button
             type="button"
             onClick={() => setSoundEnabled((v) => !v)}
@@ -744,11 +840,48 @@ export function PresentModeView({
 
           <button
             type="button"
+            onClick={() => {
+              setShowFinalPodium(false);
+              setShowRoundBoard(true);
+            }}
+            className={`btn-3d inline-flex items-center gap-1.5 min-h-[42px] px-3 rounded-xl text-xs font-extrabold cursor-pointer ${
+              isLastQuestion ? controlBtn : 'btn-3d-amber'
+            }`}
+          >
+            <ListOrdered className="w-4 h-4" />
+            <span className="hidden sm:inline">{t.kahootTop5Btn}</span>
+          </button>
+
+          {isLastQuestion && (
+            <button
+              type="button"
+              onClick={() => {
+                setShowRoundBoard(false);
+                setShowFinalPodium(true);
+              }}
+              className="btn-3d btn-3d-amber inline-flex items-center gap-1.5 min-h-[42px] px-3.5 rounded-xl text-xs font-extrabold cursor-pointer"
+            >
+              <Trophy className="w-4 h-4" />
+              <span className="hidden sm:inline">{t.kahootPodiumBtn}</span>
+            </button>
+          )}
+
+          <button
+            type="button"
             onClick={() => setShowStars(true)}
             className={`inline-flex items-center gap-1.5 min-h-[42px] px-3 rounded-lg border text-xs font-semibold cursor-pointer ${controlBtn}`}
           >
             <Trophy className="w-4 h-4 text-amber-500" />
             <span className="hidden sm:inline">{t.todaysStarsBtn}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowRevision(true)}
+            className={`inline-flex items-center gap-1.5 min-h-[42px] px-3 rounded-lg border text-xs font-semibold cursor-pointer ${controlBtn}`}
+          >
+            <BookOpenCheck className="w-4 h-4 text-rose-500" />
+            <span className="hidden md:inline">{t.revisionBtn}</span>
           </button>
 
           <button
@@ -856,7 +989,62 @@ export function PresentModeView({
         <ClassroomToolsModal
           activeClass={activeClass}
           soundEnabled={soundEnabled}
+          scannedCardNumbers={scannedCardNumbers}
           onClose={() => setShowTools(false)}
+        />
+      )}
+
+      {showRoundBoard && (
+        <KahootLeaderboardModal
+          classTitle={activeClass?.name}
+          quizTitle={activeQuiz.title}
+          questionNumber={clampedIndex + 1}
+          totalQuestions={activeQuiz.questions.length}
+          standings={roundStandings}
+          isLastQuestion={isLastQuestion}
+          soundEnabled={soundEnabled}
+          onNextQuestion={() => {
+            setShowRoundBoard(false);
+            if (!isLastQuestion) {
+              onChangeQuestionIndex(clampedIndex + 1);
+            }
+          }}
+          onShowPodium={() => {
+            setShowRoundBoard(false);
+            setShowFinalPodium(true);
+          }}
+          onClose={() => setShowRoundBoard(false)}
+        />
+      )}
+
+      {showFinalPodium && (
+        <KahootPodiumModal
+          classTitle={activeClass?.name}
+          quizTitle={activeQuiz.title}
+          standings={finalStandings}
+          soundEnabled={soundEnabled}
+          onOpenCertificates={() => setShowCertificates(true)}
+          onOpenRevision={() => setShowRevision(true)}
+          onClose={() => setShowFinalPodium(false)}
+        />
+      )}
+
+      {showCertificates && (
+        <CertificateModal
+          activeClass={activeClass}
+          activeQuiz={activeQuiz}
+          standings={finalStandings}
+          onClose={() => setShowCertificates(false)}
+        />
+      )}
+
+      {showRevision && (
+        <RevisionModeModal
+          activeClass={activeClass}
+          activeQuiz={activeQuiz}
+          quizResponses={quizResponses}
+          soundEnabled={soundEnabled}
+          onClose={() => setShowRevision(false)}
         />
       )}
     </div>

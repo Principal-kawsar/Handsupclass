@@ -579,3 +579,109 @@ export function playReactionPop(): void {
     // Ignore
   }
 }
+
+export type QuizMusicMood = 'lobby' | 'tension';
+
+let musicTimerId: number | null = null;
+let musicStep = 0;
+let musicMood: QuizMusicMood = 'lobby';
+let musicPlaying = false;
+
+const LOBBY_BASS = [130.81, 130.81, 174.61, 174.61, 196.0, 196.0, 164.81, 196.0]; // C C F F G G E G
+const LOBBY_LEAD = [523.25, 659.25, 783.99, 659.25, 698.46, 880.0, 783.99, 659.25];
+const TENSION_BASS = [146.83, 146.83, 164.81, 164.81, 174.61, 174.61, 196.0, 220.0];
+const TENSION_LEAD = [587.33, 698.46, 880.0, 698.46, 659.25, 783.99, 987.77, 880.0];
+
+function playMusicBeat(): void {
+  const ctx = getAudioContext();
+  if (!ctx || !musicPlaying) return;
+  try {
+    const now = ctx.currentTime;
+    const isTension = musicMood === 'tension';
+    const bassSeq = isTension ? TENSION_BASS : LOBBY_BASS;
+    const leadSeq = isTension ? TENSION_LEAD : LOBBY_LEAD;
+    const idx = musicStep % bassSeq.length;
+
+    // Gentle punchy bass pulse on every beat
+    const bassOsc = ctx.createOscillator();
+    const bassGain = ctx.createGain();
+    bassOsc.type = 'triangle';
+    bassOsc.frequency.setValueAtTime(bassSeq[idx], now);
+    bassGain.gain.setValueAtTime(isTension ? 0.055 : 0.042, now);
+    bassGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.19);
+    bassOsc.connect(bassGain);
+    bassGain.connect(ctx.destination);
+    bassOsc.start(now);
+    bassOsc.stop(now + 0.21);
+
+    // Bright marimba-like lead pluck
+    const leadOsc = ctx.createOscillator();
+    const leadGain = ctx.createGain();
+    leadOsc.type = 'sine';
+    const leadStart = now + (isTension ? 0.0 : 0.02);
+    leadOsc.frequency.setValueAtTime(leadSeq[idx], leadStart);
+    leadGain.gain.setValueAtTime(isTension ? 0.036 : 0.026, leadStart);
+    leadGain.gain.exponentialRampToValueAtTime(0.0006, leadStart + 0.16);
+    leadOsc.connect(leadGain);
+    leadGain.connect(ctx.destination);
+    leadOsc.start(leadStart);
+    leadOsc.stop(leadStart + 0.18);
+
+    // Soft rhythmic tick in tension mode or alternating upbeat in lobby mode
+    if (isTension || musicStep % 2 === 1) {
+      const tickOsc = ctx.createOscillator();
+      const tickGain = ctx.createGain();
+      tickOsc.type = 'square';
+      tickOsc.frequency.setValueAtTime(isTension ? 1760 : 1046.5, now + 0.01);
+      tickGain.gain.setValueAtTime(isTension ? 0.012 : 0.005, now + 0.01);
+      tickGain.gain.exponentialRampToValueAtTime(0.0005, now + 0.045);
+      tickOsc.connect(tickGain);
+      tickGain.connect(ctx.destination);
+      tickOsc.start(now + 0.01);
+      tickOsc.stop(now + 0.05);
+    }
+
+    musicStep = (musicStep + 1) % 64;
+  } catch {
+    // Ignore playback errors in restricted contexts
+  }
+}
+
+function scheduleMusicLoop(): void {
+  if (musicTimerId !== null) {
+    window.clearInterval(musicTimerId);
+    musicTimerId = null;
+  }
+  const intervalMs = musicMood === 'tension' ? 240 : 410;
+  musicTimerId = window.setInterval(playMusicBeat, intervalMs);
+}
+
+export function startQuizMusic(mood: QuizMusicMood = 'lobby'): void {
+  if (typeof window === 'undefined') return;
+  musicMood = mood;
+  musicPlaying = true;
+  musicStep = 0;
+  playMusicBeat();
+  scheduleMusicLoop();
+}
+
+export function setQuizMusicMood(mood: QuizMusicMood): void {
+  if (musicMood === mood) return;
+  musicMood = mood;
+  if (musicPlaying) {
+    scheduleMusicLoop();
+  }
+}
+
+export function stopQuizMusic(): void {
+  musicPlaying = false;
+  if (musicTimerId !== null) {
+    window.clearInterval(musicTimerId);
+    musicTimerId = null;
+  }
+}
+
+export function isQuizMusicPlaying(): boolean {
+  return musicPlaying;
+}
+

@@ -10,6 +10,7 @@ import {
   Sparkles,
   Star,
   TrafficCone,
+  UserCheck,
   Users,
   Wind,
   X,
@@ -26,6 +27,7 @@ import { DiceCoinTool } from './tools/DiceCoinTool';
 import { MysteryBoxTool } from './tools/MysteryBoxTool';
 import { BrainBreakTool } from './tools/BrainBreakTool';
 import { MoodCheckTool } from './tools/MoodCheckTool';
+import { AttendanceTool } from './tools/AttendanceTool';
 import {
   CheerBoardTool,
   ReactionBurstLayer,
@@ -43,12 +45,14 @@ export type ClassroomToolTab =
   | 'gift'
   | 'break'
   | 'mood'
-  | 'cheer';
+  | 'cheer'
+  | 'attendance';
 
 interface ClassroomToolsModalProps {
   activeClass: ClassRoster | null;
   initialTab?: ClassroomToolTab;
   soundEnabled?: boolean;
+  scannedCardNumbers?: number[];
   onClose: () => void;
 }
 
@@ -56,6 +60,7 @@ export function ClassroomToolsModal({
   activeClass,
   initialTab = 'noise',
   soundEnabled = true,
+  scannedCardNumbers = [],
   onClose,
 }: ClassroomToolsModalProps) {
   const { t } = useLanguage();
@@ -87,6 +92,7 @@ export function ClassroomToolsModal({
     { id: 'break', label: t.toolBreakTab, Icon: Wind, activeClass: 'from-teal-500 to-sky-500' },
     { id: 'mood', label: t.toolMoodTab, Icon: Smile, activeClass: 'from-emerald-500 to-indigo-500' },
     { id: 'cheer', label: t.toolCheerTab, Icon: Heart, activeClass: 'from-pink-500 to-rose-500' },
+    { id: 'attendance', label: t.toolAttendanceTab, Icon: UserCheck, activeClass: 'from-emerald-500 to-cyan-600' },
   ];
 
   return (
@@ -181,6 +187,13 @@ export function ClassroomToolsModal({
           {activeTool === 'break' && <BrainBreakTool soundEnabled={soundEnabled} />}
           {activeTool === 'mood' && <MoodCheckTool soundEnabled={soundEnabled} />}
           {activeTool === 'cheer' && <CheerBoardTool onLaunch={launchReaction} />}
+          {activeTool === 'attendance' && (
+            <AttendanceTool
+              activeClass={activeClass}
+              scannedCardNumbers={scannedCardNumbers}
+              soundEnabled={soundEnabled}
+            />
+          )}
         </div>
       </div>
     </div>

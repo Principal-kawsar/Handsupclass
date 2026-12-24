@@ -2,6 +2,8 @@ import { useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowUpDown,
+  Award,
+  BookOpenCheck,
   Check,
   Download,
   GraduationCap,
@@ -17,8 +19,12 @@ import { ANSWER_OPTIONS, type AnswerOption, type AppState, type ClassRoster, typ
 import { exportQuizReportCsv } from '../lib/csv';
 import { exportStateBackupJson, parseStateBackupJson } from '../lib/storage';
 import { computeClassGamification } from '../lib/gamification';
+import { computeQuizStandings } from '../lib/quizStandings';
 import { useLanguage } from '../lib/i18n';
 import { GamificationPanel } from './GamificationPanel';
+import { CertificateModal } from './CertificateModal';
+import { RevisionModeModal } from './RevisionModeModal';
+import { ParentReportModal } from './ParentReportModal';
 
 interface ReportsViewProps {
   fullState: AppState;
@@ -59,6 +65,9 @@ export function ReportsView({
   const [backupNotice, setBackupNotice] = useState<{ kind: 'success' | 'error'; text: string } | null>(null);
   const [pendingRestore, setPendingRestore] = useState<AppState | null>(null);
   const [confirmReset, setConfirmReset] = useState<boolean>(false);
+  const [showCertificates, setShowCertificates] = useState<boolean>(false);
+  const [showRevision, setShowRevision] = useState<boolean>(false);
+  const [showParentReports, setShowParentReports] = useState<boolean>(false);
   const backupInputRef = useRef<HTMLInputElement | null>(null);
 
   function handleBackupFileChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -223,6 +232,17 @@ export function ReportsView({
     [activeClass, quizzes, fullState.responses]
   );
 
+  const quizStandings = useMemo(
+    () =>
+      computeQuizStandings(
+        activeClass,
+        activeQuiz,
+        quizResponses,
+        Math.max(0, (activeQuiz?.questions.length ?? 1) - 1)
+      ),
+    [activeClass, activeQuiz, quizResponses]
+  );
+
   function toggleSort(field: SortField) {
     if (sortField === field) setSortAsc((v) => !v);
     else {
@@ -266,6 +286,36 @@ export function ReportsView({
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {activeQuiz && activeClass && (
+            <button
+              type="button"
+              onClick={() => setShowRevision(true)}
+              className="btn-3d btn-3d-glass inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 text-xs sm:text-sm font-bold rounded-xl whitespace-nowrap cursor-pointer"
+            >
+              <BookOpenCheck className="w-4 h-4 text-rose-500" />
+              {t.revisionBtn}
+            </button>
+          )}
+          {activeClass && activeClass.students.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setShowCertificates(true)}
+              className="btn-3d btn-3d-amber inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 text-xs sm:text-sm font-extrabold rounded-xl whitespace-nowrap cursor-pointer"
+            >
+              <Award className="w-4 h-4" />
+              {t.certBtn}
+            </button>
+          )}
+          {activeClass && activeClass.students.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setShowParentReports(true)}
+              className="btn-3d btn-3d-glass inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 text-xs sm:text-sm font-bold rounded-xl whitespace-nowrap cursor-pointer"
+            >
+              <GraduationCap className="w-4 h-4 text-indigo-500" />
+              {t.parentReportBtn}
+            </button>
+          )}
           <button
             type="button"
             onClick={() => window.print()}
@@ -922,6 +972,33 @@ export function ReportsView({
           </p>
         )}
       </section>
+
+      {showCertificates && (
+        <CertificateModal
+          activeClass={activeClass}
+          activeQuiz={activeQuiz}
+          standings={quizStandings}
+          onClose={() => setShowCertificates(false)}
+        />
+      )}
+
+      {showRevision && activeQuiz && (
+        <RevisionModeModal
+          activeClass={activeClass}
+          activeQuiz={activeQuiz}
+          quizResponses={quizResponses}
+          onClose={() => setShowRevision(false)}
+        />
+      )}
+
+      {showParentReports && (
+        <ParentReportModal
+          activeClass={activeClass}
+          quizzes={quizzes}
+          responses={fullState.responses}
+          onClose={() => setShowParentReports(false)}
+        />
+      )}
     </div>
   );
 }

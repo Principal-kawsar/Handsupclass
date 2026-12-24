@@ -11,11 +11,13 @@ import {
   Flashlight,
   FlashlightOff,
   ImageUp,
+  ListOrdered,
   Presentation,
   RotateCcw,
   RotateCw,
   Shuffle,
   SwitchCamera,
+  Trophy,
   Vibrate,
   Volume2,
   VolumeX,
@@ -34,7 +36,10 @@ import { drawCardToCanvas } from '../lib/markers';
 import { MarkerDetector } from '../lib/vision';
 import { playCelebrationChime, playScanChime } from '../lib/audio';
 import { useLanguage, type Translations } from '../lib/i18n';
+import { computeQuizStandings } from '../lib/quizStandings';
 import { ConfettiBurst } from './ConfettiBurst';
+import { KahootLeaderboardModal } from './KahootLeaderboardModal';
+import { KahootPodiumModal } from './KahootPodiumModal';
 
 type ScanMode = 'camera' | 'simulator' | 'photo';
 
@@ -53,6 +58,7 @@ interface LiveScannerViewProps {
   activeQuiz: Quiz | null;
   activeQuestionIndex: number;
   questionResponses: Record<number, RecordedResponse>;
+  quizResponses?: Record<string, Record<number, RecordedResponse>>;
   onSelectClass: (id: string) => void;
   onSelectQuiz: (id: string) => void;
   onChangeQuestionIndex: (index: number) => void;
@@ -206,6 +212,7 @@ export function LiveScannerView({
   activeQuiz,
   activeQuestionIndex,
   questionResponses,
+  quizResponses = {},
   onSelectClass,
   onSelectQuiz,
   onChangeQuestionIndex,
@@ -231,6 +238,10 @@ export function LiveScannerView({
   const [lastScannedNotice, setLastScannedNotice] = useState<{ label: string; isCorrect: boolean | null } | null>(null);
   const [confettiKey, setConfettiKey] = useState(0);
   const celebratedQuestionRef = useRef<string | null>(null);
+  const shownAutoBoardRef = useRef<string | null>(null);
+  const autoBoardTimerRef = useRef<number | null>(null);
+  const [showRoundBoard, setShowRoundBoard] = useState(false);
+  const [showFinalPodium, setShowFinalPodium] = useState(false);
 
   // Camera hardware controls (torch + zoom with digital fallback)
   const [torchSupported, setTorchSupported] = useState(false);
@@ -750,9 +761,40 @@ export function LiveScannerView({
   const rosterCount = studentsSorted.length;
   const maxBar = Math.max(1, distribution.counts.A, distribution.counts.B, distribution.counts.C, distribution.counts.D);
 
-  // Trigger confetti celebration once when 100% of students are scanned for a question
+  const isLastQuestion =
+    Boolean(activeQuiz) &&
+    activeQuiz!.questions.length > 0 &&
+    activeQuestionIndex >= activeQuiz!.questions.length - 1;
+
+  const roundStandings = useMemo(
+    () => computeQuizStandings(activeClass, activeQuiz, quizResponses, activeQuestionIndex),
+    [activeClass, activeQuiz, quizResponses, activeQuestionIndex]
+  );
+
+  const finalStandings = useMemo(
+    () =>
+      computeQuizStandings(
+        activeClass,
+        activeQuiz,
+        quizResponses,
+        Math.max(0, (activeQuiz?.questions.length ?? 1) - 1)
+      ),
+    [activeClass, activeQuiz, quizResponses]
+  );
+
+  // Clean up pending auto-leaderboard timer on unmount
   useEffect(() => {
-    const qKey = `${activeClass?.id ?? ''}:${currentQuestion?.id ?? ''}`;
+    return () => {
+      if (autoBoardTimerRef.current !== null) {
+        window.clearTimeout(autoBoardTimerRef.current);
+        autoBoardTimerRef.current = null;
+      }
+    };
+  }, []);
+
+  // Trigger confetti celebration + Kahoot-style leaderboard/podium once when 100% of students are scanned
+  useEffect(() => {
+    const qKey = `${activeClass?.id ?? ''}:${activeQuiz?.id ?? ''}:${currentQuestion?.id ?? ''}`;
     if (
       rosterCount > 0 &&
       distribution.total >= rosterCount &&
@@ -761,8 +803,33 @@ export function LiveScannerView({
       celebratedQuestionRef.current = qKey;
       setConfettiKey((k) => k + 1);
       if (soundEnabled) playCelebrationChime();
+
+      if (activeQuiz && shownAutoBoardRef.current !== qKey) {
+        shownAutoBoardRef.current = qKey;
+        if (autoBoardTimerRef.current !== null) {
+          window.clearTimeout(autoBoardTimerRef.current);
+        }
+        autoBoardTimerRef.current = window.setTimeout(() => {
+          autoBoardTimerRef.current = null;
+          if (isLastQuestion) {
+            setShowRoundBoard(false);
+            setShowFinalPodium(true);
+          } else {
+            setShowFinalPodium(false);
+            setShowRoundBoard(true);
+          }
+        }, 900);
+      }
     }
-  }, [activeClass?.id, currentQuestion?.id, distribution.total, rosterCount, soundEnabled]);
+  }, [
+    activeClass?.id,
+    activeQuiz,
+    currentQuestion?.id,
+    distribution.total,
+    rosterCount,
+    soundEnabled,
+    isLastQuestion,
+  ]);
 
   const optBarGradients: Record<AnswerOption, string> = {
     A: 'from-sky-400 to-blue-600',
@@ -876,6 +943,36 @@ export function LiveScannerView({
           >
             <Vibrate className="w-4 h-4" />
           </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setShowFinalPodium(false);
+              setShowRoundBoard(true);
+            }}
+            disabled={!activeQuiz || activeQuiz.questions.length === 0}
+            className={`btn-3d inline-flex items-center gap-1.5 min-h-[40px] px-3.5 text-xs font-extrabold rounded-xl disabled:opacity-40 whitespace-nowrap cursor-pointer ${
+              isLastQuestion ? 'btn-3d-glass' : 'btn-3d-amber'
+            }`}
+          >
+            <ListOrdered className="w-4 h-4" />
+            {t.kahootTop5Btn}
+          </button>
+
+          {isLastQuestion && (
+            <button
+              type="button"
+              onClick={() => {
+                setShowRoundBoard(false);
+                setShowFinalPodium(true);
+              }}
+              disabled={!activeQuiz || activeQuiz.questions.length === 0}
+              className="btn-3d btn-3d-amber inline-flex items-center gap-1.5 min-h-[40px] px-3.5 text-xs font-extrabold rounded-xl disabled:opacity-40 whitespace-nowrap cursor-pointer"
+            >
+              <Trophy className="w-4 h-4" />
+              {t.kahootPodiumBtn}
+            </button>
+          )}
 
           <button
             type="button"
@@ -1478,6 +1575,40 @@ export function LiveScannerView({
           </div>
         </aside>
       </div>
+
+      {showRoundBoard && activeQuiz && (
+        <KahootLeaderboardModal
+          classTitle={activeClass?.name}
+          quizTitle={activeQuiz.title}
+          questionNumber={activeQuestionIndex + 1}
+          totalQuestions={activeQuiz.questions.length}
+          standings={roundStandings}
+          isLastQuestion={isLastQuestion}
+          soundEnabled={soundEnabled}
+          onNextQuestion={() => {
+            setShowRoundBoard(false);
+            if (!isLastQuestion) {
+              onChangeQuestionIndex(activeQuestionIndex + 1);
+            }
+          }}
+          onShowPodium={() => {
+            setShowRoundBoard(false);
+            setShowFinalPodium(true);
+          }}
+          onClose={() => setShowRoundBoard(false)}
+        />
+      )}
+
+      {showFinalPodium && activeQuiz && (
+        <KahootPodiumModal
+          classTitle={activeClass?.name}
+          quizTitle={activeQuiz.title}
+          standings={finalStandings}
+          soundEnabled={soundEnabled}
+          onOpenReports={onOpenReports}
+          onClose={() => setShowFinalPodium(false)}
+        />
+      )}
     </div>
   );
 }

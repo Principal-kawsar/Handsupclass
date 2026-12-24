@@ -1018,6 +1018,7 @@ export default function App() {
             activeQuiz={activeQuiz}
             activeQuestionIndex={clampedQIndex}
             questionResponses={questionResponses}
+            quizResponses={quizResponses}
             onSelectClass={selectActiveClass}
             onSelectQuiz={selectActiveQuiz}
             onChangeQuestionIndex={changeActiveQuestionIndex}
@@ -1107,6 +1108,13 @@ export default function App() {
       {showTools && (
         <ClassroomToolsModal
           activeClass={activeClass}
+          scannedCardNumbers={Array.from(
+            new Set(
+              Object.values(quizResponses).flatMap((qMap) =>
+                Object.keys(qMap).map((k) => Number(k)).filter(Number.isFinite)
+              )
+            )
+          )}
           onClose={() => setShowTools(false)}
         />
       )}

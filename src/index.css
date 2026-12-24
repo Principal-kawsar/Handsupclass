@@ -777,4 +777,26 @@
     page-break-after: auto;
     break-after: auto;
   }
+
+  body.print-modal-only > #root > * {
+    display: none !important;
+  }
+  body.print-modal-only .printable-modal-portal {
+    display: block !important;
+    position: static !important;
+    inset: auto !important;
+    width: 100% !important;
+    height: auto !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+  }
+  body.print-modal-only .printable-modal-card {
+    box-shadow: none !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    margin: 0 auto !important;
+    page-break-inside: avoid;
+  }
 }
